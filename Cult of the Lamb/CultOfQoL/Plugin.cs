@@ -12,7 +12,7 @@ public partial class Plugin : BaseUnityPlugin
 {
     private const string PluginGuid = "p1xel8ted.cotl.CultOfQoLCollection";
     internal const string PluginName = "The Cult of QoL Collection";
-    private const string PluginVer = "2.4.4";
+    private const string PluginVer = "2.4.5";
 
     private const string RestartGameMessage = "You must restart the game for these changes to take effect, as in totally exit to desktop and restart the game.\n\n** indicates a restart is required if the setting is changed.";
 
@@ -295,11 +295,10 @@ public partial class Plugin : BaseUnityPlugin
         };
 
         // ── Mass Animal ──
-        MassPetAnimals = _configInstance.Bind(MassAnimalSection, "Mass Pet Animals", false, new ConfigDescription("When petting a farm animal, all farm animals are petted at once.", null, new ConfigurationManagerAttributes
+        MassPetAnimals = _configInstance.Bind(MassAnimalSection, "Mass Pet Animals", false, new ConfigDescription("When petting a farm animal, all farm animals are petted at once. Off by default.", null, new ConfigurationManagerAttributes
         {
-            DispName = "Mass Pet Animals**", Order = 6
+            DispName = "Mass Pet Animals", Order = 6
         }));
-        MassPetAnimals.SettingChanged += (_, _) => ShowRestartMessage();
         MassCleanAnimals = _configInstance.Bind(MassAnimalSection, "Mass Clean Animals", false, new ConfigDescription("When cleaning a stinky animal, all stinky animals are cleaned at once.", null, new ConfigurationManagerAttributes
         {
             Order = 5
@@ -462,79 +461,66 @@ public partial class Plugin : BaseUnityPlugin
         {
             Order = 14
         }));
-        MassBribe = _configInstance.Bind(MassFollowerSection, "Mass Bribe", false, new ConfigDescription("When bribing a follower, all followers are bribed at once.", null, new ConfigurationManagerAttributes
+        MassBribe = _configInstance.Bind(MassFollowerSection, "Mass Bribe", false, new ConfigDescription("When bribing a follower, all followers are bribed at once. Off by default.", null, new ConfigurationManagerAttributes
         {
-            DispName = "Mass Bribe**", Order = 13
+            DispName = "Mass Bribe", Order = 13
         }));
-        MassBribe.SettingChanged += (_, _) => ShowRestartMessage();
-        MassBless = _configInstance.Bind(MassFollowerSection, "Mass Bless", false, new ConfigDescription("When blessing a follower, all followers are blessed at once.", null, new ConfigurationManagerAttributes
+        MassBless = _configInstance.Bind(MassFollowerSection, "Mass Bless", false, new ConfigDescription("When blessing a follower, all followers are blessed at once. Off by default.", null, new ConfigurationManagerAttributes
         {
-            DispName = "Mass Bless**", Order = 12
+            DispName = "Mass Bless", Order = 12
         }));
-        MassBless.SettingChanged += (_, _) => ShowRestartMessage();
-        MassExtort = _configInstance.Bind(MassFollowerSection, "Mass Extort", false, new ConfigDescription("When extorting a follower, all followers are extorted at once.", null, new ConfigurationManagerAttributes
+        MassExtort = _configInstance.Bind(MassFollowerSection, "Mass Extort", false, new ConfigDescription("When extorting a follower, all followers are extorted at once. Off by default.", null, new ConfigurationManagerAttributes
         {
-            DispName = "Mass Extort**", Order = 11
+            DispName = "Mass Extort", Order = 11
         }));
-        MassExtort.SettingChanged += (_, _) => ShowRestartMessage();
-        MassIntimidate = _configInstance.Bind(MassFollowerSection, "Mass Intimidate", false, new ConfigDescription("When intimidating a follower, all followers are intimidated at once.", null, new ConfigurationManagerAttributes
+        MassIntimidate = _configInstance.Bind(MassFollowerSection, "Mass Intimidate", false, new ConfigDescription("When intimidating a follower, all followers are intimidated at once. Off by default.", null, new ConfigurationManagerAttributes
         {
-            DispName = "Mass Intimidate**", Order = 10
+            DispName = "Mass Intimidate", Order = 10
         }));
-        MassIntimidate.SettingChanged += (_, _) => ShowRestartMessage();
-        MassIntimidateScareAll = _configInstance.Bind(MassFollowerSection, "Mass Intimidate Scare All", false, new ConfigDescription("When Mass Intimidate is enabled, apply the 5% Scared trait roll to all intimidated followers instead of only the original.", null, new ConfigurationManagerAttributes
+        MassIntimidateScareAll = _configInstance.Bind(MassFollowerSection, "Mass Intimidate Scare All", false, new ConfigDescription("When Mass Intimidate is enabled, apply the 5% Scared trait roll to all intimidated followers instead of only the original. Off by default.", null, new ConfigurationManagerAttributes
         {
             Order = 9, DispName = "    └ Mass Intimidate Scare All"
         }));
-        MassIntimidateScareAll.SettingChanged += (_, _) => ShowRestartMessage();
-        MassInspire = _configInstance.Bind(MassFollowerSection, "Mass Inspire", false, new ConfigDescription("When inspiring a follower, all followers are inspired at once.", null, new ConfigurationManagerAttributes
+        MassInspire = _configInstance.Bind(MassFollowerSection, "Mass Inspire", false, new ConfigDescription("When inspiring a follower, all followers are inspired at once. Off by default.", null, new ConfigurationManagerAttributes
         {
-            DispName = "Mass Inspire**", Order = 8
+            DispName = "Mass Inspire", Order = 8
         }));
-        MassInspire.SettingChanged += (_, _) => ShowRestartMessage();
-        MassRomance = _configInstance.Bind(MassFollowerSection, "Mass Romance", false, new ConfigDescription("When romancing a follower, all followers are romanced at once.", null, new ConfigurationManagerAttributes
+        MassRomance = _configInstance.Bind(MassFollowerSection, "Mass Romance", false, new ConfigDescription("When romancing a follower, all followers are romanced at once. Off by default.", null, new ConfigurationManagerAttributes
         {
-            DispName = "Mass Romance**", Order = 7
+            DispName = "Mass Romance", Order = 7
         }));
-        MassRomance.SettingChanged += (_, _) => ShowRestartMessage();
-        MassBully = _configInstance.Bind(MassFollowerSection, "Mass Bully", false, new ConfigDescription("When bullying a follower, all followers are bullied at once.", null, new ConfigurationManagerAttributes
+        MassBully = _configInstance.Bind(MassFollowerSection, "Mass Bully", false, new ConfigDescription("When bullying a follower, all followers are bullied at once. Off by default.", null, new ConfigurationManagerAttributes
         {
-            DispName = "Mass Bully**", Order = 6
+            DispName = "Mass Bully", Order = 6
         }));
-        MassBully.SettingChanged += (_, _) => ShowRestartMessage();
-        MassReassure = _configInstance.Bind(MassFollowerSection, "Mass Reassure", false, new ConfigDescription("When reassuring a follower, all followers are reassured at once.", null, new ConfigurationManagerAttributes
+        MassReassure = _configInstance.Bind(MassFollowerSection, "Mass Reassure", false, new ConfigDescription("When reassuring a follower, all followers are reassured at once. Off by default.", null, new ConfigurationManagerAttributes
         {
-            DispName = "Mass Reassure**", Order = 5
+            DispName = "Mass Reassure", Order = 5
         }));
-        MassReassure.SettingChanged += (_, _) => ShowRestartMessage();
-        MassReeducate = _configInstance.Bind(MassFollowerSection, "Mass Reeducate", false, new ConfigDescription("When reeducating a follower, all followers are reeducated at once.", null, new ConfigurationManagerAttributes
+        MassReeducate = _configInstance.Bind(MassFollowerSection, "Mass Reeducate", false, new ConfigDescription("When reeducating a follower, all followers are reeducated at once. Off by default.", null, new ConfigurationManagerAttributes
         {
-            DispName = "Mass Reeducate**", Order = 4
+            DispName = "Mass Reeducate", Order = 4
         }));
-        MassReeducate.SettingChanged += (_, _) => ShowRestartMessage();
-        MassLevelUp = _configInstance.Bind(MassFollowerSection, "Mass Level Up", false, new ConfigDescription("When leveling up a follower, all eligible followers are leveled up at once.", null, new ConfigurationManagerAttributes
+        MassLevelUp = _configInstance.Bind(MassFollowerSection, "Mass Level Up", false, new ConfigDescription("When leveling up a follower, all eligible followers are leveled up at once. Off by default.", null, new ConfigurationManagerAttributes
         {
-            DispName = "Mass Level Up**", Order = 3
+            DispName = "Mass Level Up", Order = 3
         }));
-        MassLevelUp.SettingChanged += (_, _) => ShowRestartMessage();
         MassLevelUpInstantSouls = _configInstance.Bind(MassFollowerSection, "Mass Level Up Instant Souls", true, new ConfigDescription("Instantly collect souls during mass level up instead of having them fly to you.", null, new ConfigurationManagerAttributes
         {
             Order = 2, DispName = "    └ Mass Level Up Instant Souls"
         }));
-        MassPetFollower = _configInstance.Bind(MassFollowerSection, "Mass Pet Follower", false, new ConfigDescription("When petting a follower, all eligible followers are petted at once. Which followers qualify depends on the Mass Pet All Followers setting below.", null, new ConfigurationManagerAttributes
+        MassPetFollower = _configInstance.Bind(MassFollowerSection, "Mass Pet Follower", false, new ConfigDescription("Pet all eligible followers at once instead of one at a time. Off by default. On its own it only reaches the followers you can normally pet (dogs and certain special followers); turn on Mass Pet All Followers below to include your whole flock.", null, new ConfigurationManagerAttributes
         {
-            DispName = "Mass Pet Follower**", Order = 1
+            DispName = "Mass Pet Follower", Order = 1
         }));
-        MassPetFollower.SettingChanged += (_, _) => ShowRestartMessage();
-        MassPetAllFollowers = _configInstance.Bind(MassFollowerSection, "Mass Pet All Followers", false, new ConfigDescription("When enabled, mass pet applies to all followers regardless of the Pettable trait. When disabled, only followers with the Pettable trait or Dog/Poppy skin are petted.", null, new ConfigurationManagerAttributes
+        MassPetAllFollowers = _configInstance.Bind(MassFollowerSection, "Mass Pet All Followers", false, new ConfigDescription("Needs Mass Pet Follower turned on. Extends mass petting to every follower, not just the dogs and special followers you can normally pet. Off by default.", null, new ConfigurationManagerAttributes
         {
             Order = 0, DispName = "    └ Mass Pet All Followers"
         }));
-        MassSinExtract = _configInstance.Bind(MassFollowerSection, "Mass Sin Extract", false, new ConfigDescription("When extracting sin from a follower, all eligible followers have their sin extracted at once.", null, new ConfigurationManagerAttributes
+        MassSinExtract = _configInstance.Bind(MassFollowerSection, "Mass Sin Extract", false, new ConfigDescription("When extracting sin from a follower, all eligible followers have their sin extracted at once. Off by default.", null, new ConfigurationManagerAttributes
         {
-            DispName = "Mass Sin Extract**", Order = -1
+            DispName = "Mass Sin Extract", Order = -1
         }));
-        MassSinExtract.SettingChanged += (_, _) => ShowRestartMessage();
 
         // ── Menu Cleanup ──
         RemoveMenuClutter = _configInstance.Bind(MenuCleanupSection, "Remove Extra Menu Buttons", false, new ConfigDescription("Removes credits/road-map/discord buttons from the menus.", null, new ConfigurationManagerAttributes { Order = 6 }));

@@ -1,3 +1,9 @@
+### 2.4.5 - 30/05/2026
+
+**Changes:**
+* The mass action settings (Mass Pet, Mass Bless, and the rest) now state they start turned off, so it's clear you need to enable the ones you want. The two Mass Pet options also explain how they work together.
+* Toggling a mass action setting no longer asks you to exit and restart the game. These now take effect straight away.
+
 ### 2.4.4 - 08/03/2026
 
 **New Features:**
