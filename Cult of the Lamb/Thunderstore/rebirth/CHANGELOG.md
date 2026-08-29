@@ -1,3 +1,8 @@
+### 1.1.5 - 29/08/2026
+
+* Fixed rebirth failing to return your follower after a recent Cult of the Lamb update.
+* Added clearer startup and diagnostic logging to make troubleshooting easier.
+
 ### 1.1.4 - 02/02/2026
 
 * Improved Configuration Manager UI formatting with visual section separators and sub-setting indentation.

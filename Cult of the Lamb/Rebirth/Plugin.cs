@@ -11,7 +11,7 @@ public class Plugin : BaseUnityPlugin
 {
     private const string PluginGuid = "p1xel8ted.cotl.rebirth";
     private const string PluginName = "Rebirth";
-    private const string PluginVer = "1.1.4";
+    private const string PluginVer = "1.1.5";
 
     private const string RebirthSection = "── Rebirth ──";
     private const string TokenDropsSection = "── Token Drops ──";
@@ -72,7 +72,7 @@ public class Plugin : BaseUnityPlugin
         RegisterSettings();
 
         Harmony.CreateAndPatchAll(Assembly.GetExecutingAssembly(), PluginGuid);
-        Helpers.PrintModLoaded(PluginName, Logger);
+        Shared.ModLogging.Init(Config, Logger);
     }
 
     private void BindConfig()

@@ -76,7 +76,7 @@ internal class RebirthFollowerCommand : CustomFollowerCommand
 
         yield return new WaitForSeconds(3f);
         DataManager.Instance.Followers_Recruit.Add(f);
-        FollowerManager.SpawnExistingRecruits(BiomeBaseManager.Instance.RecruitSpawnLocation.transform.position);
+        FollowerManager.SpawnExistingRecruitsInBase(BiomeBaseManager.Instance.RecruitSpawnLocation.transform.position);
         Object.FindObjectOfType<FollowerRecruit>()?.ManualTriggerAnimateIn();
         BiomeBaseManager.Instance.SpawnExistingRecruits = true;
         NotificationCentre.NotificationsEnabled = true;
