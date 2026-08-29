@@ -16,7 +16,7 @@
         <DebugType>embedded</DebugType>
         <PathMap>$(MSBuildProjectDirectory)=.</PathMap>
         <Deterministic>true</Deterministic>
-        <OutputPath>G:\SteamLibrary\steamapps\common\Cult of the Lamb\BepInEx\plugins\$(MSBuildProjectName)</OutputPath>
+        <OutputPath>F:\SteamLibrary\steamapps\common\Cult of the Lamb\BepInEx\plugins\$(MSBuildProjectName)</OutputPath>
     </PropertyGroup>
 
     <PropertyGroup Condition=" '$(Configuration)' == 'Release-Thunderstore' ">
@@ -89,6 +89,18 @@
     <ItemGroup Condition="'$(MSBuildProjectName)' != 'Shared'">
         <Compile Include="..\Shared\Helpers.cs">
             <Link>Helpers.cs</Link>
+        </Compile>
+        <Compile Include="..\Shared\StartupLogger.cs">
+            <Link>StartupLogger.cs</Link>
+        </Compile>
+        <Compile Include="..\Shared\SettingsChangeLogger.cs">
+            <Link>SettingsChangeLogger.cs</Link>
+        </Compile>
+        <Compile Include="..\Shared\TimestampedLogger.cs">
+            <Link>TimestampedLogger.cs</Link>
+        </Compile>
+        <Compile Include="..\Shared\ModLogging.cs">
+            <Link>ModLogging.cs</Link>
         </Compile>
     </ItemGroup>
 
