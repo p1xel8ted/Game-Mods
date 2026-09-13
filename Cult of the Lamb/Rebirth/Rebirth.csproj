@@ -1,6 +1,5 @@
 <Project Sdk="Microsoft.NET.Sdk">
     <PropertyGroup>
-        <Version>1.1.5</Version>
         <ThunderstoreDir>rebirth</ThunderstoreDir>
         <ThunderstoreNestedPlugins>true</ThunderstoreNestedPlugins>
     </PropertyGroup>

@@ -1,6 +1,5 @@
 <Project Sdk="Microsoft.NET.Sdk">
     <PropertyGroup>
-        <Version>0.1.2</Version>
         <ThunderstoreDir>glyphoverride</ThunderstoreDir>
     </PropertyGroup>
     <ItemGroup>

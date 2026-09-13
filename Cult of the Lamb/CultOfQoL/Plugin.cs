@@ -6,13 +6,12 @@ using CultOfQoL.Patches.UI;
 
 namespace CultOfQoL;
 
-[BepInPlugin(PluginGuid, PluginName, PluginVer)]
+[BepInPlugin(PluginGuid, PluginName, MyPluginInfo.PLUGIN_VERSION)]
 [BepInDependency("com.bepis.bepinex.configurationmanager", "18.4.1")]
 public partial class Plugin : BaseUnityPlugin
 {
     private const string PluginGuid = "p1xel8ted.cotl.CultOfQoLCollection";
     internal const string PluginName = "The Cult of QoL Collection";
-    private const string PluginVer = "2.4.5";
 
     private const string RestartGameMessage = "You must restart the game for these changes to take effect, as in totally exit to desktop and restart the game.\n\n** indicates a restart is required if the setting is changed.";
 
@@ -78,7 +77,7 @@ public partial class Plugin : BaseUnityPlugin
         Log = Logger;
 
         var configResetDone = PlayerPrefs.GetInt(ResetConfigFlag, 0).ToBool();
-        var currentVersion = new Version(PluginVer);
+        var currentVersion = new Version(MyPluginInfo.PLUGIN_VERSION);
         var versionLimit = new Version("2.3.9");
         if (currentVersion >= versionLimit && !configResetDone)
         {
@@ -779,7 +778,7 @@ public partial class Plugin : BaseUnityPlugin
 
         SceneManager.sceneLoaded += OnSceneLoaded;
 
-        Helpers.PrintModLoaded(PluginName, Logger);
+        Shared.ModLogging.Init(Config, Logger);
 
 
         // if (!SoftDepend.Enabled) return;

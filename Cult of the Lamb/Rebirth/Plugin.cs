@@ -3,7 +3,7 @@ using Shared;
 
 namespace Rebirth;
 
-[BepInPlugin(PluginGuid, PluginName, PluginVer)]
+[BepInPlugin(PluginGuid, PluginName, MyPluginInfo.PLUGIN_VERSION)]
 [BepInDependency("io.github.xhayper.COTL_API", "0.3.1")]
 [BepInDependency("com.bepis.bepinex.configurationmanager", "18.4.1")]
 [HarmonyPatch]
@@ -11,7 +11,6 @@ public class Plugin : BaseUnityPlugin
 {
     private const string PluginGuid = "p1xel8ted.cotl.rebirth";
     private const string PluginName = "Rebirth";
-    private const string PluginVer = "1.1.5";
 
     private const string RebirthSection = "── Rebirth ──";
     private const string TokenDropsSection = "── Token Drops ──";

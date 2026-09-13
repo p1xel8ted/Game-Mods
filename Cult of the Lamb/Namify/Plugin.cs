@@ -2,13 +2,12 @@ using Shared;
 
 namespace Namify;
 
-[BepInPlugin(PluginGuid, PluginName, PluginVer)]
+[BepInPlugin(PluginGuid, PluginName, MyPluginInfo.PLUGIN_VERSION)]
 [BepInDependency("com.bepis.bepinex.configurationmanager", "18.4.1")]
 public class Plugin : BaseUnityPlugin
 {
     private const string PluginGuid = "p1xel8ted.cotl.namify";
     internal const string PluginName = "Namify";
-    private const string PluginVer = "0.2.3";
 
     // Section constants - match CultOfQoL format
     private const string NamesSection = "── Names ──";
@@ -31,7 +30,7 @@ public class Plugin : BaseUnityPlugin
         InitializeConfigurations();
         
         Harmony.CreateAndPatchAll(Assembly.GetExecutingAssembly(), PluginGuid);
-        Helpers.PrintModLoaded(PluginName, Logger);
+        Shared.ModLogging.Init(Config, Logger);
     }
 
     private void Start()

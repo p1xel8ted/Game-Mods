@@ -3,14 +3,13 @@ using BepInEx.Bootstrap;
 
 namespace TraitControl;
 
-[BepInPlugin(PluginGuid, PluginName, PluginVer)]
+[BepInPlugin(PluginGuid, PluginName, MyPluginInfo.PLUGIN_VERSION)]
 [BepInDependency("com.bepis.bepinex.configurationmanager", "18.4.1")]
 [BepInIncompatibility("NothingNegative")]
 public partial class Plugin : BaseUnityPlugin
 {
     private const string PluginGuid = "p1xel8ted.cotl.traitcontrol";
     internal const string PluginName = "Trait Control";
-    private const string PluginVer = "0.1.7";
 
     private const string TraitReplacementSection = "── Trait Replacement ──";
     private const string UniqueTraitsSection = "── Unique Traits ──";
@@ -322,6 +321,8 @@ public partial class Plugin : BaseUnityPlugin
                 new ConfigurationManagerAttributes { Order = 0, DispName = Localization.NameResetSettings, HideDefaultButton = true, CustomDrawer = ResetAllSettings }));
 
         Harmony.CreateAndPatchAll(Assembly.GetExecutingAssembly(), PluginGuid);
+
+        Shared.ModLogging.Init(Config, Logger);
 
         Log.LogInfo($"{PluginName} loaded.");
     }

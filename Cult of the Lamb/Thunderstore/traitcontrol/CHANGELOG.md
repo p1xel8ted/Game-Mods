@@ -1,11 +1,15 @@
-### 0.1.7 - 25/02/2026
+## 0.1.8 | 13 September 2026
+
+* Added clearer startup and diagnostic logging to make troubleshooting easier.
+
+## 0.1.7 | 25 February 2026
 
 **Fixes:**
 * Fixed game freezing when using the Exorcism Altar with limited trait options — the game could enter an infinite loop when the available trait pool was exhausted.
 * "Preserve Rot & Cursed" (formerly "Preserve Rot Followers") now also preserves the Cursed trait on resurrected followers, preventing it from being replaced with a random positive trait.
 * Trait replacement no longer modifies existing followers when loading a save if "Apply To Existing Followers" is disabled. Previously, all followers had their negative traits replaced on every save load regardless of this setting.
 
-### 0.1.6 - 08/02/2026
+## 0.1.6 | 8 February 2026
 
 **New Features:**
 * Added Ex-Bishop trait to unique trait options - followers with this trait will never become dissenters, regardless of faith level. Normally only granted when converting enemy bishops.
@@ -24,7 +28,7 @@
 * Fixed "Chosen Child" trait appearing in trait rolls when "Include Event Traits" is disabled.
 * Fixed Reeducate command not appearing for Rot (Mutated) followers when trait reroll via reeducation is enabled.
 
-### 0.1.5 - 04/02/2026
+## 0.1.5 | 4 February 2026
 
 **New Features:**
 * Added "Protect Trait Count on Reroll" option - ensures followers don't lose traits when rerolling via reeducation or reindoctrination.
@@ -40,7 +44,7 @@
 * Fixed doctrine-granted traits (Fertility, Allegiance, etc.) appearing as individual follower traits when they already apply cult-wide.
 * Fixed Re-educate causing sin/pleasure accumulation on normal followers when used for trait rerolls.
 
-### 0.1.4 - 01/02/2026
+## 0.1.4 | 1 February 2026
 
 **New Features:**
 * Added Minimum and Maximum Traits settings - control how many traits new followers receive (2-8 traits, vanilla is 2-3).
@@ -63,7 +67,7 @@
 * Fixed some traits missing from the configuration menu.
 * Fixed "Include Event Traits" setting requiring a game restart to take effect.
 
-### 0.1.3 - 30/01/2026
+## 0.1.3 | 30 January 2026
 
 * Fixed Spy followers immediately leaving the cult when assigned via random trait selection. The Spy trait is now excluded from the trait pool since it requires special game state setup that only occurs through the normal spy storyline.
 * Excluded BishopOfCult trait from trait selection (story-related, granted when converting a bishop).
@@ -77,7 +81,7 @@
 * Reorganized config sections so Notifications appears before Trait Weights.
 * Indented "Guarantee" config entries under their parent trait toggles for better readability.
 
-### 0.1.2 - 27/01/2026
+## 0.1.2 | 27 January 2026
 
 * Added unique trait toggles for Don't Starve, Blind, and Born To The Rot.
 * Added "Prefer Exclusive Counterparts" config - controls whether exclusive traits (like Lazy) are replaced with their counterpart (Industrious) or a random positive trait.
@@ -85,11 +89,11 @@
 * Moved notification settings to their own section.
 * Improved config descriptions for clarity.
 
-### 0.1.1 - 26/01/2026
+## 0.1.1 | 26 January 2026
 
 * Trait weight config entries now show the actual game description of each trait.
 
-### 0.1.0 - 26/01/2026
+## 0.1.0 | 26 January 2026
 
 * Initial release
 * No Negative Traits feature - replaces negative traits with positive ones

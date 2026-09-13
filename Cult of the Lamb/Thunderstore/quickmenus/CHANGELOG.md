@@ -1,4 +1,8 @@
-### 0.1.0 - 07/02/2026
+## 0.1.1 | 13 September 2026
+
+- Added clearer startup and diagnostic logging to make troubleshooting easier.
+
+## 0.1.0 | 7 February 2026
 - Initial release
 - Quick access to four game menus via configurable hotkeys (default F2-F5)
 - Follower Forms (F2) - Browse your follower skin collection

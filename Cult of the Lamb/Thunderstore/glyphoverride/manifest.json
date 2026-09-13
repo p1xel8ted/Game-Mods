@@ -1,6 +1,6 @@
 {
     "name":  "Glyph_Override",
-    "version_number":  "0.1.2",
+    "version_number":  "0.1.3",
     "website_url":  "https://www.nexusmods.com/cultofthelamb/mods/59?tab=description",
     "description":  "Fix co-op Player 2 button prompts, force per-player controller types, and Nintendo Switch A/B button fix",
     "dependencies":  [

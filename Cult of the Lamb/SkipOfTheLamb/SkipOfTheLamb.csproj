@@ -1,6 +1,5 @@
 <Project Sdk="Microsoft.NET.Sdk">
     <PropertyGroup>
-        <Version>0.1.1</Version>
         <ThunderstoreDir>skipofthelamb</ThunderstoreDir>
     </PropertyGroup>
     <ItemGroup>

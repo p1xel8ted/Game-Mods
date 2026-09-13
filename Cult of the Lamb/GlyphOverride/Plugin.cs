@@ -7,13 +7,12 @@ namespace GlyphOverride;
 /// - Fixes Nintendo Switch controller A/B button prompts (physically swapped vs Xbox)
 /// - Fixes co-op Player 2 seeing "--" instead of button prompts (vanilla bug)
 /// </summary>
-[BepInPlugin(PluginGuid, PluginName, PluginVer)]
+[BepInPlugin(PluginGuid, PluginName, MyPluginInfo.PLUGIN_VERSION)]
 [BepInDependency("com.bepis.bepinex.configurationmanager", "18.4.1")]
 public class Plugin : BaseUnityPlugin
 {
     private const string PluginGuid = "p1xel8ted.cotl.glyphoverride";
     private const string PluginName = "Glyph Override";
-    private const string PluginVer = "0.1.2";
 
     private const string ControllerSection = "── Controller ──";
 
@@ -51,6 +50,8 @@ public class Plugin : BaseUnityPlugin
         var watcherGo = new GameObject($"{PluginName}_CoopWatcher");
         watcherGo.AddComponent<CoopControllerWatcher>();
         DontDestroyOnLoad(watcherGo);
+
+        Shared.ModLogging.Init(Config, Logger);
 
         Log.LogInfo($"{PluginName} loaded.");
     }

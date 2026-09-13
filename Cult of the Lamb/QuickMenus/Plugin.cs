@@ -1,12 +1,11 @@
 namespace QuickMenus;
 
-[BepInPlugin(PluginGuid, PluginName, PluginVer)]
+[BepInPlugin(PluginGuid, PluginName, MyPluginInfo.PLUGIN_VERSION)]
 [BepInDependency("com.bepis.bepinex.configurationmanager", "18.4.1")]
 public class Plugin : BaseUnityPlugin
 {
     private const string PluginGuid = "p1xel8ted.cotl.quickmenus";
     private const string PluginName = "Quick Menus";
-    private const string PluginVer = "0.1.0";
 
     internal static ManualLogSource Log { get; private set; }
 
@@ -79,7 +78,7 @@ public class Plugin : BaseUnityPlugin
                 new ConfigurationManagerAttributes { Order = 1, DispName = Localization.NameEnablePlayerUpgrades }));
 
         Harmony.CreateAndPatchAll(Assembly.GetExecutingAssembly(), PluginGuid);
-        Helpers.PrintModLoaded(PluginName, Logger);
+        Shared.ModLogging.Init(Config, Logger);
     }
 
     private void Update()

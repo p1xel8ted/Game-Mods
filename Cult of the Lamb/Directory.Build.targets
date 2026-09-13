@@ -1,3 +1,18 @@
 <Project>
+    <!-- Version comes from the top "## X.Y.Z | D Month YYYY" heading in Thunderstore\<dir>\CHANGELOG.md.
+         Set here rather than in props because ThunderstoreDir is only known after the csproj is read. -->
+    <PropertyGroup Condition=" '$(ThunderstoreDir)' != '' ">
+        <_ChangelogPath>$(MSBuildThisFileDirectory)Thunderstore\$(ThunderstoreDir)\CHANGELOG.md</_ChangelogPath>
+        <_ChangelogText Condition="Exists('$(_ChangelogPath)')">$([System.IO.File]::ReadAllText('$(_ChangelogPath)'))</_ChangelogText>
+        <_ChangelogVersion>$([System.Text.RegularExpressions.Regex]::Match($(_ChangelogText), '(?m)^##[ \t]+(\d+\.\d+\.\d+)').Groups[1].Value)</_ChangelogVersion>
+        <Version Condition=" '$(_ChangelogVersion)' != '' ">$(_ChangelogVersion)</Version>
+        <!-- Rebuild MyPluginInfo when only the changelog changed -->
+        <MSBuildAllProjects Condition="Exists('$(_ChangelogPath)')">$(MSBuildAllProjects);$(_ChangelogPath)</MSBuildAllProjects>
+    </PropertyGroup>
+
+    <Target Name="CheckChangelogVersion" BeforeTargets="BeforeBuild;AddGeneratedFile" Condition=" '$(ThunderstoreDir)' != '' ">
+        <Error Condition=" '$(_ChangelogVersion)' == '' " Text="No '## X.Y.Z' heading found in $(_ChangelogPath). The mod version is read from there." />
+    </Target>
+
     <Import Project="Thunderstore.targets" Condition=" '$(Configuration)' == 'Release-Thunderstore' And '$(ThunderstoreDir)' != '' And Exists('$(MSBuildThisFileDirectory)Thunderstore.targets') " />
 </Project>

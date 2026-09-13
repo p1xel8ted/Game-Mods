@@ -1,10 +1,14 @@
 # Changelog
 
-## v0.1.1 - 02/02/2026
+## 0.1.2 | 18 July 2026
+
+* Added clearer startup and diagnostic logging to make troubleshooting easier.
+
+## 0.1.1 | 2 February 2026
 
 * Improved Configuration Manager UI formatting with visual section separators and sub-setting indentation.
 
-## v0.1.0 - 25/01/2026
+## 0.1.0 | 25 January 2026
 - Initial release
 - Skip developer splash screens on game start
 - Skip the crown video cutscene

@@ -48,6 +48,11 @@
         </Reference>
     </ItemGroup>
 
+    <!-- Generates MyPluginInfo.PLUGIN_VERSION from the changelog version (see Directory.Build.targets) -->
+    <ItemGroup>
+        <PackageReference Include="BepInEx.PluginInfoProps" Version="2.1.0" PrivateAssets="all" />
+    </ItemGroup>
+
     <!-- Common game/Unity references -->
     <ItemGroup>
         <Reference Include="Assembly-CSharp">

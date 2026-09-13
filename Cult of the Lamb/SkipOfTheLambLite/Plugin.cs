@@ -1,12 +1,11 @@
 namespace SkipOfTheLambLite;
 
-[BepInPlugin(PluginGuid, PluginName, PluginVer)]
+[BepInPlugin(PluginGuid, PluginName, MyPluginInfo.PLUGIN_VERSION)]
 [BepInIncompatibility("p1xel8ted.cotl.skipofthelamb")]
 public class Plugin : BaseUnityPlugin
 {
     private const string PluginGuid = "p1xel8ted.cotl.skipofthelamblite";
     private const string PluginName = "Skip of the Lamb Lite";
-    private const string PluginVer = "0.1.1";
 
     internal static ManualLogSource Log { get; private set; }
 
@@ -14,6 +13,7 @@ public class Plugin : BaseUnityPlugin
     {
         Log = Logger;
         Harmony.CreateAndPatchAll(Assembly.GetExecutingAssembly(), PluginGuid);
+        Shared.ModLogging.Init(Config, Logger);
         Log.LogInfo($"{PluginName} loaded.");
     }
 }

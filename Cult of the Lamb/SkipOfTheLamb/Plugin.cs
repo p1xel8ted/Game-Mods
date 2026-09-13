@@ -1,13 +1,12 @@
 namespace SkipOfTheLamb;
 
 [BepInDependency("com.bepis.bepinex.configurationmanager", "18.4.1")]
-[BepInPlugin(PluginGuid, PluginName, PluginVer)]
+[BepInPlugin(PluginGuid, PluginName, MyPluginInfo.PLUGIN_VERSION)]
 [BepInIncompatibility("p1xel8ted.cotl.skipofthelamblite")]
 public class Plugin : BaseUnityPlugin
 {
     private const string PluginGuid = "p1xel8ted.cotl.skipofthelamb";
     private const string PluginName = "Skip of the Lamb";
-    private const string PluginVer = "0.1.1";
 
     private const string PreRenderedVideosSection = "── Pre-Rendered Videos ──";
     private const string InGameCutscenesSection = "── In-Game Cutscenes ──";
@@ -55,6 +54,6 @@ public class Plugin : BaseUnityPlugin
 
        Harmony.CreateAndPatchAll(Assembly.GetExecutingAssembly(), PluginGuid);
 
-        Helpers.PrintModLoaded(PluginName, Logger);
+        Shared.ModLogging.Init(Config, Logger);
     }
 }

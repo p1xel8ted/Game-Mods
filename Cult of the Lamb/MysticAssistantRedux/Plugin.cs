@@ -1,12 +1,11 @@
 namespace MysticAssistantRedux;
 
 [BepInDependency("com.bepis.bepinex.configurationmanager", "18.4.1")]
-[BepInPlugin(PluginGuid, PluginName, PluginVer)]
+[BepInPlugin(PluginGuid, PluginName, MyPluginInfo.PLUGIN_VERSION)]
 public class Plugin : BaseUnityPlugin
 {
     private const string PluginGuid = "p1xel8ted.cotl.mysticassistant";
     private const string PluginName = "Mystic Assistant Redux";
-    private const string PluginVer = "0.1.3";
 
     internal static ManualLogSource Log { get; private set; }
 
@@ -63,7 +62,8 @@ public class Plugin : BaseUnityPlugin
         GodTearCost.SettingChanged += OnGodTearCostChanged;
 
         Harmony.CreateAndPatchAll(Assembly.GetExecutingAssembly(), PluginGuid);
-        Log.LogInfo($"{PluginName} v{PluginVer} loaded.");
+        Shared.ModLogging.Init(Config, Logger);
+        Log.LogInfo($"{PluginName} v{MyPluginInfo.PLUGIN_VERSION} loaded.");
     }
 
     private static void OnGodTearCostChanged(object sender, EventArgs e)
