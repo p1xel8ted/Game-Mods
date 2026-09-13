@@ -8,6 +8,10 @@ public static class RitualSermonSpeed
 {
     internal static bool RitualRunning { get; set; }
 
+    private static bool _owned;
+    private static float _lastWritten;
+    private static float _restoreScale = 1f;
+
     private static float SpeedMultiplier => ConfigCache.GetCachedValue(
         ConfigCache.Keys.RitualSermonSpeedMultiplier,
         () => Plugin.RitualSermonSpeedMultiplier.Value);
@@ -29,8 +33,8 @@ public static class RitualSermonSpeed
     [HarmonyPatch(typeof(Interaction_TempleAltar), nameof(Interaction_TempleAltar.OpenPlayerUpgradeMenu))]
     private static void Interaction_TempleAltar_OpenPlayerUpgradeMenu()
     {
-        GameManager.SetTimeScale(1);
         RitualRunning = false;
+        Release();
     }
 
 
@@ -60,7 +64,7 @@ public static class RitualSermonSpeed
     private static void Interaction_TempleAltar_End()
     {
         RitualRunning = false;
-        GameManager.SetTimeScale(1);
+        Release();
     }
 
     /// <summary>
@@ -89,8 +93,49 @@ public static class RitualSermonSpeed
     [HarmonyPatch(typeof(GameManager), nameof(GameManager.Update))]
     private static void GameManager_Update()
     {
-        if (!RitualRunning || !Plugin.FastRitualSermons.Value) return;
+        if (RitualRunning && Plugin.FastRitualSermons.Value && !MenuOpen())
+        {
+            Apply();
+        }
+        else
+        {
+            Release();
+        }
+    }
 
-        GameManager.SetTimeScale(SpeedMultiplier);
+    // Menus normally pause the game, so rituals play at normal speed while one is open.
+    private static bool MenuOpen()
+    {
+        if (UIMenuBase.ActiveMenus.Count > 0) return true;
+
+        var uiManager = MonoSingleton<UIManager>.Instance;
+        return uiManager && uiManager._currentInstance;
+    }
+
+    private static void Apply()
+    {
+        if (!_owned)
+        {
+            // Remember the speed from before the ritual so it can be put back. Never put back a paused game.
+            _restoreScale = Time.timeScale > 0 ? Time.timeScale : 1f;
+            _owned = true;
+        }
+
+        var multiplier = SpeedMultiplier;
+        GameManager.SetTimeScale(multiplier);
+        _lastWritten = multiplier;
+    }
+
+    // Undo the ritual speed-up, unless the game has already set its own speed (like a menu pausing it).
+    internal static void Release()
+    {
+        if (!_owned) return;
+
+        if (Mathf.Approximately(Time.timeScale, _lastWritten))
+        {
+            GameManager.SetTimeScale(_restoreScale);
+        }
+
+        _owned = false;
     }
 }

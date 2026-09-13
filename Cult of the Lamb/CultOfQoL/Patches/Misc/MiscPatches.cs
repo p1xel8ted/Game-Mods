@@ -1,5 +1,3 @@
-using Spine.Unity;
-
 namespace CultOfQoL.Patches.Misc;
 
 [Harmony]
@@ -83,44 +81,6 @@ public class MiscPatches
         }
     }
 
-
-    [HarmonyTranspiler]
-    [HarmonyPatch(typeof(SimpleSpineAnimator), nameof(SimpleSpineAnimator.GetAnimationReference))]
-    public static IEnumerable<CodeInstruction> SimpleSpineAnimator_GetAnimationReference_Transpiler(IEnumerable<CodeInstruction> instructions)
-    {
-        var original = instructions.ToList();
-        try
-        {
-            var codes = new List<CodeInstruction>(original);
-            var ctor = AccessTools.Constructor(typeof(AnimationReferenceAsset));
-            var createInstance = AccessTools.Method(typeof(ScriptableObject), nameof(ScriptableObject.CreateInstance), Type.EmptyTypes, [typeof(AnimationReferenceAsset)]);
-            var found = false;
-
-            for (var i = 0; i < codes.Count; i++)
-            {
-                if (codes[i].opcode == OpCodes.Newobj && codes[i].operand is ConstructorInfo ci && ci == ctor)
-                {
-                    codes[i] = new CodeInstruction(OpCodes.Call, createInstance).WithLabels(codes[i].labels);
-                    found = true;
-                    break;
-                }
-            }
-
-            if (!found)
-            {
-                Plugin.Log.LogWarning("[Transpiler] SimpleSpineAnimator.GetAnimationReference: Failed to find AnimationReferenceAsset constructor.");
-                return original;
-            }
-
-            Plugin.Log.LogInfo("[Transpiler] SimpleSpineAnimator.GetAnimationReference: Replaced new with ScriptableObject.CreateInstance.");
-            return codes;
-        }
-        catch (Exception ex)
-        {
-            Plugin.Log.LogWarning($"[Transpiler] SimpleSpineAnimator.GetAnimationReference: {ex.Message}");
-            return original;
-        }
-    }
 
     [HarmonyTranspiler]
     [HarmonyPatch(typeof(LightingManager), nameof(LightingManager.Start))]

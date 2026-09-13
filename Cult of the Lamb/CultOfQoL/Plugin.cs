@@ -601,7 +601,7 @@ public partial class Plugin : BaseUnityPlugin
         {
             if (FastRitualSermons.Value) return;
             RitualSermonSpeed.RitualRunning = false;
-            GameManager.SetTimeScale(1);
+            RitualSermonSpeed.Release();
         };
         RitualSermonSpeedMultiplier = _configInstance.Bind(
             RitualSection,

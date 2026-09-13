@@ -8,7 +8,6 @@ public static class PlayerPatches
     public static void PlayerController_Start(ref PlayerController __instance)
     {
         Plugin.DodgeSpeed.Value = __instance.DodgeSpeed;
-        Plugin.RunSpeed.Value = __instance.RunSpeed;
     }
 
     [HarmonyPrefix]
@@ -25,36 +24,76 @@ public static class PlayerPatches
         }
     }
 
-    [HarmonyPrefix]
-    [HarmonyPatch(typeof(PlayerController), nameof(PlayerController.Update))]
-    public static void PlayerController_Update(ref PlayerController __instance)
+    private static readonly FieldInfo RunSpeedField = AccessTools.Field(typeof(PlayerController), nameof(PlayerController.RunSpeed));
+    private static readonly MethodInfo ApplyRunSpeedMultiMethod = AccessTools.Method(typeof(PlayerPatches), nameof(ApplyRunSpeedMulti));
+
+    // Speeds up normal running. The run speed itself is never changed, so the game's own slows and boosts still work.
+    [HarmonyPostfix]
+    [HarmonyPatch(typeof(PlayerController), nameof(PlayerController.GetPlayerMaxSpeed))]
+    public static void PlayerController_GetPlayerMaxSpeed(ref float __result)
     {
-        if (!Helpers.IsMultiplierActive(Plugin.RunSpeedMulti.Value)) return;
-
-        var inDungeon = LocationManager.LocationIsDungeon(PlayerFarming.Location);
-
-        // Reset to base speed if conditions require it
-        if ((Plugin.DisableRunSpeedInDungeons.Value && inDungeon) ||
-            (Plugin.DisableRunSpeedInCombat.Value && inDungeon && IsInCombat()))
-        {
-            __instance.RunSpeed = Plugin.RunSpeed.Value;
-            return;
-        }
-
-        __instance.RunSpeed = Plugin.RunSpeed.Value * Mathf.Abs(Plugin.RunSpeedMulti.Value);
+        __result = ApplyRunSpeedMulti(__result);
     }
 
+    // Carrying a body, walking in winter and charging a snowball or heavy attack read the run speed directly
+    // (RunSpeed * 0.5 or 0.7), so apply the multiplier to those reads too. The walk animation's RunSpeed read is left alone.
+    [HarmonyTranspiler]
+    [HarmonyPatch(typeof(PlayerController), nameof(PlayerController.Update))]
+    public static IEnumerable<CodeInstruction> PlayerController_Update_Transpiler(IEnumerable<CodeInstruction> instructions)
+    {
+        var codes = new List<CodeInstruction>(instructions);
+        var matches = new List<int>();
+
+        for (var i = 0; i < codes.Count - 2; i++)
+        {
+            if (codes[i].LoadsField(RunSpeedField) && codes[i + 1].opcode == OpCodes.Ldc_R4 && codes[i + 2].opcode == OpCodes.Mul)
+            {
+                matches.Add(i);
+            }
+        }
+
+        if (matches.Count != 3)
+        {
+            Plugin.Log.LogWarning($"[Transpiler] PlayerController.Update: expected 3 run speed reads, found {matches.Count}. Run speed multiplier won't apply while carrying, in winter or charging attacks.");
+            return codes;
+        }
+
+        for (var m = matches.Count - 1; m >= 0; m--)
+        {
+            codes.Insert(matches[m] + 1, new CodeInstruction(OpCodes.Call, ApplyRunSpeedMultiMethod));
+        }
+
+        Plugin.Log.LogInfo("[Transpiler] PlayerController.Update: applied run speed multiplier to 3 run speed reads.");
+        return codes;
+    }
+
+    public static float ApplyRunSpeedMulti(float runSpeed)
+    {
+        if (!Helpers.IsMultiplierActive(Plugin.RunSpeedMulti.Value)) return runSpeed;
+
+        if (GameManager.IsDungeon(PlayerFarming.Location))
+        {
+            if (Plugin.DisableRunSpeedInDungeons.Value) return runSpeed;
+            if (Plugin.DisableRunSpeedInCombat.Value && IsInCombat()) return runSpeed;
+        }
+
+        return runSpeed * Mathf.Abs(Plugin.RunSpeedMulti.Value);
+    }
+
+    // Any live enemy that has noticed the player counts as combat.
     private static bool IsInCombat()
     {
-        var enemyOnboarding = Resources.FindObjectsOfTypeAll<EnemyOnboarding>();
+        var enemies = Health.team2;
+        for (var i = 0; i < enemies.Count; i++)
+        {
+            var enemy = enemies[i];
+            if (enemy && enemy.isActiveAndEnabled && !enemy.Unaware)
+            {
+                return true;
+            }
+        }
 
-        if (enemyOnboarding.All(eo => eo.enemies == null))
-            return false;
-
-        return enemyOnboarding
-            .Where(eo => eo.enemies != null)
-            .SelectMany(eo => eo.enemies)
-            .Any(enemy => enemy && enemy.health && !enemy.health.Unaware);
+        return false;
     }
 
     [HarmonyPrefix]

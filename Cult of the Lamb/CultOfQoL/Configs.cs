@@ -228,7 +228,6 @@ public partial class Plugin
     internal static ConfigEntry<bool> CollectShrineDevotionInstantly { get; private set; }
     internal static ConfigEntry<bool> DisableSoulCameraShake { get; private set; }
 
-    internal static WriteOnce<float> RunSpeed { get; } = new();
     internal static WriteOnce<float> DodgeSpeed { get; } = new();
     internal static UIMainMenuController UIMainMenuController { get; set; }
     public static ConfigEntry<bool> VignetteEffect { get; private set; }

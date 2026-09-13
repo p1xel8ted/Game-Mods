@@ -707,6 +707,14 @@ public static class FollowerPatches
         {
             __result.Add(FollowerCommandItems.GiveWorkerCommand(follower));
         }
+
+        // The game only lets elders show or hide their necklace, not take it off.
+        var necklace = follower.Brain.Info.Necklace;
+        if (necklace != InventoryItem.ITEM_TYPE.NONE && !__result.Any(c => c.Command == FollowerCommands.RemoveNecklace))
+        {
+            var index = __result.FindIndex(c => c.Command is FollowerCommands.HideNecklace or FollowerCommands.ShowNecklace);
+            __result.Insert(index >= 0 ? index : __result.Count, FollowerCommandItems.RemoveNecklace(necklace));
+        }
     }
 }
 
