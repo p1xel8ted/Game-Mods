@@ -91,6 +91,14 @@ Each mod has a `GlobalUsings.cs` with project-wide `global using` statements. Cu
 - **Harmony patching preference:** Prefer transpilers over prefix patches that skip the original method (`return false`). Transpilers preserve the original method's logic and only modify the specific behavior that needs changing, reducing the risk of missing side effects or future game updates adding new logic to the method.
 - **Braces:** Always use braces for control flow statements (`if`, `for`, `foreach`, `while`, etc.), except when the body is a single `return`, `continue`, or `break` statement.
 
+## Troubleshooting
+
+- **Build fails with "The type or namespace name 'X' could not be found"** after a game update — `libs/` DLLs are stale. Re-publicize against the new game install.
+- **Harmony patch compiles but never fires** — check `nameof()` target actually exists on the current game build (game updates rename/remove methods). Add `[HarmonyDebug]` to the class and check the Harmony log for MSIL dumps.
+- **Rebirth fails at load with `TypeLoadException` on COTL_API symbol** — COTL_API Thunderstore package version in the game profile is older than the one this build was compiled against. Bump the profile or rebuild against the installed API version.
+- **`Release-Thunderstore` build succeeds but the zip is empty** — `Thunderstore/<modname>/` icon/manifest is missing. Each mod needs `icon.png`, `manifest.json`, `README.md`, and `CHANGELOG.md` before the zip target will bundle them.
+- **Config UI is missing in-game** — Configuration Manager isn't installed, or `ConfigurationManagerAttributes.cs` isn't linked in the `.csproj` (`<Compile Include="..\Shared\ConfigurationManagerAttributes.cs" Link="ConfigurationManagerAttributes.cs"/>`).
+
 ## Workflow
 
 - **Always explain before implementing:** After identifying a problem and devising a solution, explain what the problem is and how the proposed fix addresses it. Let the user decide whether to proceed with the implementation.
@@ -107,14 +115,16 @@ Each mod has a `GlobalUsings.cs` with project-wide `global using` statements. Cu
 - **Use player-facing language**: Write changelog entries from the user's perspective, describing what they experience (e.g., "Fixed player getting stuck when petting animals") rather than technical implementation details (e.g., "Added null check for state field in PetIE coroutine").
 - **Development fixes vs user-facing features**: Don't mention bugs that were fixed during development of a new feature before it's released. If a feature is being added for the first time in a version, only describe the final working feature - users never experienced the broken version. Example: Don't say "Added feature X" and "Fixed bug in feature X" in the same release; just say "Added feature X" with the correct specifications.
 - **Technical details belong elsewhere**: Implementation notes, bug root causes, and fix details should go in commit messages and `summary-*.md` files, not user-facing changelogs. Changelogs describe the final experience, not the development journey.
-- **Always include dates**: Every version entry must have a date in DD/MM/YYYY format (e.g., `### 2.3.5 - 27/01/2026`), even if multiple versions are released on the same day.
+- **Heading format**: every version entry is `## X.Y.Z | D Month YYYY` (e.g. `## 2.4.5 | 13 September 2026`, no leading zero on the day), same as the GYK and Sun Haven repos.
 
 ## Version Bumps
 
-When bumping versions for any mod, update all three locations:
-1. `<ModName>/<ModName>.csproj` - `<Version>` element
-2. `<ModName>/Plugin.cs` - `PluginVer` constant
-3. `Thunderstore/<thunderstore-dir>/manifest.json` - `version_number` field
+`Thunderstore/<thunderstore-dir>/CHANGELOG.md` is the only place a version lives. `Directory.Build.targets` reads the top `## X.Y.Z` heading into `Version`, which feeds the assembly/file version, `MyPluginInfo.PLUGIN_VERSION` (from `BepInEx.PluginInfoProps`, used in `[BepInPlugin]`) and the Thunderstore zip name. The build fails if a mod's changelog has no such heading. The nine mod csproj files do not declare `<Version>` and no Plugin.cs has a `PluginVer`.
+
+- If the top entry is already live on Nexus/Thunderstore, add a new entry above it (patch +1). If it isn't, append to it instead of bumping again.
+- `Release-Thunderstore` stamps `manifest.json` from the changelog version. Keep the tracked manifest in step by hand when adding an entry.
+- `check-versions.ps1` compares the changelog version with Nexus and Thunderstore. `update-unreleased-dates.ps1` (`-WhatIf` to preview) sets the top entry's date to today for any mod newer than Nexus. Both scripts are local and untracked.
+- Skip of the Lamb was never published and is semi-abandoned. Leave it out of release uploads.
 
 Thunderstore directory names per mod: `cult` (CultOfQoL), `mysticassistantredux`, `rebirth`, `namify`, `quickmenus`, `skipofthelamb`, `skipofthelamblite`, `traitcontrol`, `glyphoverride`.
 
