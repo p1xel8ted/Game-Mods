@@ -41,6 +41,17 @@ public static class Rituals
         }
     }
 
+    // The ritual's faith bar preview and the faith it actually takes both read this.
+    [HarmonyPostfix]
+    [HarmonyPatch(typeof(FollowerThoughts), nameof(FollowerThoughts.GetData))]
+    public static void FollowerThoughts_GetData_Postfix(Thought thought, ThoughtData __result)
+    {
+        if (thought != Thought.Cult_CannibalRitual) return;
+        if (Plugin.CannibalRitualFaith.Value == -40) return;
+        if (DataManager.Instance == null || !DataManager.Instance.CultTraits.Contains(FollowerTrait.TraitType.Cannibal)) return;
+
+        __result.Modifier = Plugin.CannibalRitualFaith.Value;
+    }
 
     public static int GetBossLimit()
     {

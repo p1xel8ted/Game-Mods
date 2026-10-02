@@ -252,6 +252,7 @@ public partial class Plugin
     
     public static ConfigEntry<float> RitualCooldownTime { get; private set; }
     public static ConfigEntry<float> RitualCostMultiplier { get; private set; }
+    public static ConfigEntry<int> CannibalRitualFaith { get; private set; }
     public static ConfigEntry<bool> AddSpiderWebsToOfferings { get; set; }
 
     public static ConfigEntry<bool> AddCrystalShardsToOfferings { get; set; }

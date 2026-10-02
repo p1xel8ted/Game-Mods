@@ -1,3 +1,8 @@
+## 2.4.6 | 2 October 2026
+
+**New Features:**
+* Added "Cannibal Ritual Faith Change" slider (-40 to 40, default -40) - set how much faith Gluttony of Cannibals gives or takes when your cult has the Cannibal trait. 0 removes the penalty, higher values gain faith instead.
+
 ## 2.4.5 | 13 September 2026
 
 **Changes:**

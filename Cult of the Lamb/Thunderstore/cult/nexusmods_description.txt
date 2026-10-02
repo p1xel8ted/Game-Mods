@@ -30,6 +30,7 @@
 [*][size=3]Reverse Ritual of Enrichment nerf (coins scale with follower level)[/size]
 [*][size=3]Customise ritual cooldowns[/size]
 [*][size=3]Customise ritual costs (increase or decrease material requirements)[/size]
+[*][size=3]Set the faith change from Gluttony of Cannibals for cults with the Cannibal trait (remove the penalty or gain faith instead)[/size]
 [/list]
 
 [size=3][b]Combat & Movement[/b][/size]

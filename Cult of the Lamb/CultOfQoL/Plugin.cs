@@ -653,6 +653,20 @@ public partial class Plugin : BaseUnityPlugin
             )
         );
         RitualCostMultiplier.SettingChanged += (_, _) => { RitualCostMultiplier.Value = Mathf.Round(RitualCostMultiplier.Value * 4) / 4; };
+        CannibalRitualFaith = _configInstance.Bind(
+            RitualSection,
+            "Cannibal Ritual Faith Change",
+            -40,
+            new ConfigDescription(
+                "How much faith the Gluttony of Cannibals ritual gives or takes when your cult has the Cannibal trait.\n" +
+                "- -40 = Normal game (default)\n" +
+                "- 0 = No faith lost\n" +
+                "- Above 0 = Gain faith instead\n\n" +
+                "Cults without the Cannibal trait are not affected.",
+                new AcceptableValueRange<int>(-40, 40),
+                new ConfigurationManagerAttributes { Order = 1 }
+            )
+        );
 
         // ── Saves ──
         SaveOnQuitToDesktop = _configInstance.Bind(SavesSection, "Save On Quit To Desktop", false, new ConfigDescription("Modify the confirmation dialog to save the game when you quit to desktop.", null, new ConfigurationManagerAttributes { Order = 8 }));
