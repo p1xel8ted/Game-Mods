@@ -659,11 +659,12 @@ public partial class Plugin : BaseUnityPlugin
             -40,
             new ConfigDescription(
                 "How much faith the Gluttony of Cannibals ritual gives or takes when your cult has the Cannibal trait.\n" +
+                "- Below -40 = Lose more faith than normal\n" +
                 "- -40 = Normal game (default)\n" +
                 "- 0 = No faith lost\n" +
                 "- Above 0 = Gain faith instead\n\n" +
                 "Cults without the Cannibal trait are not affected.",
-                new AcceptableValueRange<int>(-40, 40),
+                new AcceptableValueRange<int>(-80, 80),
                 new ConfigurationManagerAttributes { Order = 1 }
             )
         );
