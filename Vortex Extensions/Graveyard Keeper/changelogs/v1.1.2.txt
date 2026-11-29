@@ -1,0 +1,6 @@
+- Complete rewrite. The auto-download loop some 1.1.x users hit is gone.
+- One-click Install BepInEx button on the Mods tab toolbar — you decide when the pack gets installed instead of Vortex doing it for you.
+- Mods are sorted into the right folders by type: BepInEx plugins, BepInEx patchers, save games, and resources.assets swaps.
+- Each mod gets its own clearly-named subfolder instead of being dumped together.
+- New Open Save Games Folder shortcut on the Mods tab toolbar.
+- Upgrading from 1.1.0 or 1.1.1: in Vortex, uninstall any old BepInEx pack entry from the Mods tab (usually called something like BepInEx - GYK - Windows-Wine-Proton), purge mods, then click Install BepInEx.

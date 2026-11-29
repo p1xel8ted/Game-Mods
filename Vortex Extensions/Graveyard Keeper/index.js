@@ -1,5 +1,6 @@
 const path = require('path');
 const os = require('os');
+const fsSync = require('fs');
 const { fs, util, log, selectors, actions } = require('vortex-api');
 
 const STEAM_ID = '599140';
@@ -7,10 +8,24 @@ const GOG_ID = '1780408621';
 const GAME_ID = 'graveyardkeeper';
 
 const BEPINEX_MOD_ID = '79';
-const BEPINEX_FILE_ID = '867';
-const BEPINEX_ARCHIVE = 'BepInEx - GYK - Windows-Wine-Proton.zip';
-const BEPINEX_NXM_URL = `nxm://${GAME_ID}/mods/${BEPINEX_MOD_ID}/files/${BEPINEX_FILE_ID}`;
 const BEPINEX_PAGE_URL = `https://www.nexusmods.com/${GAME_ID}/mods/${BEPINEX_MOD_ID}`;
+
+const BEPINEX_VARIANTS = {
+  64: {
+    fileId: '867',
+    archive: 'BepInEx_win_x64_5.4.23.5_GraveyardKeeper.zip',
+    label: '64-bit',
+  },
+  32: {
+    fileId: '1051',
+    archive: 'BepInEx_win_x86_5.4.23.5_GraveyardKeeper.zip',
+    label: '32-bit',
+  },
+};
+
+function variantNxmUrl(bitness) {
+  return `nxm://${GAME_ID}/mods/${BEPINEX_MOD_ID}/files/${BEPINEX_VARIANTS[bitness].fileId}`;
+}
 
 const BEPINEX_PACK_MODTYPE = 'bepinex-pack-gyk';
 const BEPINEX_PLUGIN_MODTYPE = 'bepinex-plugin-gyk';
@@ -18,26 +33,157 @@ const BEPINEX_PATCHER_MODTYPE = 'bepinex-patcher-gyk';
 const GYK_SAVE_MODTYPE = 'gyk-save';
 const GYK_RESOURCES_MODTYPE = 'gyk-resources';
 
-function findGame() {
-  return util.GameStoreHelper.findByName('Graveyard Keeper')
-      .catch((err) => {
-        log('error', `Error finding game by name: ${err.message}`);
-        log('error', err.stack || err);
-        return util.GameStoreHelper.findByAppId([STEAM_ID, GOG_ID]);
-      })
-      .then(game => {
-        if (game) {
-          log('info', `Game found at path: ${game.gamePath}`);
-          return game.gamePath;
-        } else {
-          throw new Error('Game not found by App ID.');
-        }
-      })
-      .catch((err) => {
-        log('error', `Error finding game by App ID: ${err.message}`);
-        log('error', err.stack || err);
-        throw err;
-      });
+const SETTINGS_FILE_NAME = 'gyk-extension-settings.json';
+
+function getSettingsFilePath() {
+  return path.join(util.getVortexPath('userData'), SETTINGS_FILE_NAME);
+}
+
+function readExtensionSettings() {
+  try {
+    return JSON.parse(fsSync.readFileSync(getSettingsFilePath(), 'utf8'));
+  } catch (err) {
+    if (err && err.code !== 'ENOENT') {
+      log('warn', `Could not read GYK extension settings: ${err.message}`);
+    }
+    return {};
+  }
+}
+
+function writeExtensionSettings(settings) {
+  fsSync.writeFileSync(getSettingsFilePath(), JSON.stringify(settings, null, 2), 'utf8');
+}
+
+function isExtraModTypesEnabled() {
+  return readExtensionSettings().extraModTypesEnabled === true;
+}
+
+function getSelectedStore() {
+  const value = readExtensionSettings().selectedStore;
+  return (value === 'steam' || value === 'gog') ? value : undefined;
+}
+
+function setSelectedStore(value) {
+  const current = readExtensionSettings();
+  writeExtensionSettings({ ...current, selectedStore: value });
+}
+
+async function requiresLauncher(gamePath, store) {
+  if (store === 'steam') {
+    return {
+      launcher: 'steam',
+      addInfo: {
+        appId: STEAM_ID,
+        parameters: [],
+        launchType: 'gamestore',
+      },
+    };
+  }
+  return undefined;
+}
+
+function discoveredStoreFor(api) {
+  return util.getSafe(api.getState(), ['settings', 'gameMode', 'discovered', GAME_ID, 'store'], undefined);
+}
+
+function postRestartNotification(api, message, type = 'info') {
+  api.sendNotification({
+    id: `${GAME_ID}-restart-needed`,
+    type,
+    title: 'Restart Vortex to apply',
+    message,
+    displayMS: type === 'warning' ? 20000 : 12000,
+  });
+}
+
+async function ensureBepInExDirs(gamePath) {
+  if (!gamePath) {
+    return;
+  }
+  const dirs = [
+    path.join(gamePath, 'BepInEx', 'plugins'),
+    path.join(gamePath, 'BepInEx', 'patchers'),
+  ];
+  await Promise.all(dirs.map(dir =>
+    fs.ensureDirWritableAsync(dir)
+      .then(() => log('info', `Directory verified/created: ${dir}`))
+      .catch(err => log('warn', `Could not create ${dir}: ${err && err.message}`))
+  ));
+}
+
+async function findGame(api) {
+  const [steam, gog] = await Promise.all([
+    util.GameStoreHelper.findByAppId([STEAM_ID]).catch(() => null),
+    util.GameStoreHelper.findByAppId([GOG_ID]).catch(() => null),
+  ]);
+
+  if (steam && gog) {
+    const previouslyChosen = getSelectedStore();
+    if (previouslyChosen === 'steam') {
+      log('info', `Using previously chosen Steam install at ${steam.gamePath}`);
+      await ensureBepInExDirs(steam.gamePath);
+      return { gamePath: steam.gamePath, gameStoreId: 'steam' };
+    }
+    if (previouslyChosen === 'gog') {
+      log('info', `Using previously chosen GOG install at ${gog.gamePath}`);
+      await ensureBepInExDirs(gog.gamePath);
+      return { gamePath: gog.gamePath, gameStoreId: 'gog' };
+    }
+
+    if (api && typeof api.showDialog === 'function') {
+      log('info', 'Both Steam and GOG installs detected; prompting user to choose.');
+      const result = await api.showDialog('question',
+        'Choose Graveyard Keeper install',
+        {
+          text: 'Both Steam and GOG installs of Graveyard Keeper were detected. Pick the one you want Vortex to manage.',
+          message: `Steam: ${steam.gamePath}\nGOG:   ${gog.gamePath}`,
+        },
+        [
+          { label: 'Steam' },
+          { label: 'GOG' },
+          { label: 'Cancel' },
+        ]);
+      if (result.action === 'Steam') {
+        log('info', `User chose Steam install at ${steam.gamePath}`);
+        setSelectedStore('steam');
+        await ensureBepInExDirs(steam.gamePath);
+        return { gamePath: steam.gamePath, gameStoreId: 'steam' };
+      }
+      if (result.action === 'GOG') {
+        log('info', `User chose GOG install at ${gog.gamePath}`);
+        setSelectedStore('gog');
+        await ensureBepInExDirs(gog.gamePath);
+        return { gamePath: gog.gamePath, gameStoreId: 'gog' };
+      }
+      throw new Error('Graveyard Keeper store selection was cancelled.');
+    }
+  }
+
+  if (steam) {
+    log('info', `Found Steam install at ${steam.gamePath}`);
+    setSelectedStore('steam');
+    await ensureBepInExDirs(steam.gamePath);
+    return { gamePath: steam.gamePath, gameStoreId: 'steam' };
+  }
+  if (gog) {
+    log('info', `Found GOG install at ${gog.gamePath}`);
+    setSelectedStore('gog');
+    await ensureBepInExDirs(gog.gamePath);
+    return { gamePath: gog.gamePath, gameStoreId: 'gog' };
+  }
+
+  const byName = await util.GameStoreHelper.findByName('Graveyard Keeper').catch((err) => {
+    log('debug', `findByName fallback failed: ${err && err.message}`);
+    return null;
+  });
+  if (byName && byName.gamePath && (byName.gameStoreId === 'steam' || byName.gameStoreId === 'gog')) {
+    log('info', `Found by name at ${byName.gamePath} (store: ${byName.gameStoreId})`);
+    setSelectedStore(byName.gameStoreId);
+    await ensureBepInExDirs(byName.gamePath);
+    return { gamePath: byName.gamePath, gameStoreId: byName.gameStoreId };
+  }
+
+  throw new Error('Graveyard Keeper not found via Steam or GOG.');
 }
 
 function setup(discovery) {
@@ -76,6 +222,7 @@ function installBepInExPack(files) {
     .filter(f => !f.endsWith(path.sep))
     .map(f => ({ type: 'copy', source: f, destination: f }));
   instructions.push({ type: 'setmodtype', value: BEPINEX_PACK_MODTYPE });
+  instructions.push({ type: 'attribute', key: 'customFileName', value: 'BepInEx Pack' });
   return Promise.resolve({ instructions });
 }
 
@@ -189,18 +336,9 @@ function promptInstallBepInEx(api) {
     id: `${GAME_ID}-install-prompt`,
     type: 'info',
     title: 'BepInEx required',
-    message: 'Most Graveyard Keeper mods need the BepInEx framework. Click Install to download the curated pack from NexusMods.',
+    message: 'Graveyard Keeper uses the BepInEx modding framework. Click Install BepInEx (Steam → 64-bit, GOG → 32-bit) on the Mods tab toolbar to set it up.',
     noDismiss: false,
     actions: [
-      {
-        title: 'Install',
-        action: (dismiss) => {
-          dismiss();
-          installBepInEx(api).catch(err => {
-            log('error', `Error during prompted BepInEx install: ${err.message}`);
-          });
-        },
-      },
       {
         title: 'Dismiss',
         action: (dismiss) => dismiss(),
@@ -209,7 +347,12 @@ function promptInstallBepInEx(api) {
   });
 }
 
-async function installBepInEx(api) {
+async function installBepInEx(api, bitness) {
+  const variant = BEPINEX_VARIANTS[bitness];
+  if (!variant) {
+    log('error', `installBepInEx called with unknown bitness: ${bitness}`);
+    return;
+  }
   const NOTIF_ID = `${GAME_ID}-bepinex-installing`;
 
   if (isBepInExInstalled(api)) {
@@ -224,7 +367,7 @@ async function installBepInEx(api) {
 
   api.sendNotification({
     id: NOTIF_ID,
-    message: 'Downloading BepInEx for Graveyard Keeper',
+    message: `Downloading BepInEx (${variant.label}) for Graveyard Keeper`,
     type: 'activity',
     noDismiss: true,
     allowSuppress: false,
@@ -237,10 +380,10 @@ async function installBepInEx(api) {
   try {
     const dlInfo = {
       game: GAME_ID,
-      name: BEPINEX_ARCHIVE,
+      name: variant.archive,
     };
     const dlId = await util.toPromise(cb =>
-      api.events.emit('start-download', [BEPINEX_NXM_URL], dlInfo, undefined, cb, undefined, { allowInstall: false }));
+      api.events.emit('start-download', [variantNxmUrl(bitness)], dlInfo, undefined, cb, undefined, { allowInstall: false }));
     const modId = await util.toPromise(cb =>
       api.events.emit('start-install-download', dlId, { allowAutoEnable: false }, cb));
 
@@ -248,6 +391,7 @@ async function installBepInEx(api) {
     if (profileId && modId) {
       util.batchDispatch(api.store, [
         actions.setModType(GAME_ID, modId, BEPINEX_PACK_MODTYPE),
+        actions.setModAttribute(GAME_ID, modId, 'customFileName', `BepInEx Pack (${variant.label})`),
         actions.setModsEnabled(api, profileId, [modId], true, {
           allowAutoDeploy: true,
           installed: true,
@@ -258,11 +402,11 @@ async function installBepInEx(api) {
     api.sendNotification({
       id: `${GAME_ID}-bepinex-done`,
       type: 'success',
-      message: 'BepInEx installed. Deploy mods to finish setup.',
+      message: `BepInEx (${variant.label}) installed. Deploy mods to finish setup.`,
       displayMS: 6000,
     });
   } catch (err) {
-    api.showErrorNotification('Failed to download/install BepInEx', err, { allowReport: false });
+    api.showErrorNotification(`Failed to download/install BepInEx (${variant.label})`, err, { allowReport: false });
     util.opn(BEPINEX_PAGE_URL).catch(() => null);
   } finally {
     api.dismissNotification(NOTIF_ID);
@@ -345,13 +489,18 @@ function main(context) {
   context.requireExtension('modtype-bepinex');
   log('info', `Registering game with ID: ${GAME_ID}`);
 
+  const extraModTypesEnabled = isExtraModTypesEnabled();
+  let userIntentExtraEnabled = extraModTypesEnabled;
+  log('info', `GYK extra mod types (saves/resources) enabled: ${extraModTypesEnabled}`);
+
   context.registerGame({
     id: GAME_ID,
     name: 'Graveyard Keeper',
     logo: 'gameart.jpg',
     mergeMods: true,
-    queryPath: findGame,
+    queryPath: () => findGame(context.api),
     queryModPath: () => path.join('BepInEx', 'plugins'),
+    requiresLauncher,
     executable: () => 'Graveyard Keeper.exe',
     setup,
     requiredFiles: [
@@ -363,7 +512,7 @@ function main(context) {
     },
     details: {
       steamAppId: STEAM_ID,
-      gogAPPId: GOG_ID
+      gogAppId: GOG_ID
     },
   });
 
@@ -394,37 +543,64 @@ function main(context) {
     { name: 'BepInEx Plugin' }
   );
 
-  context.registerModType(
-    GYK_SAVE_MODTYPE,
-    28,
-    (gameId) => gameId === GAME_ID,
-    () => saveGamePath(),
-    () => Promise.resolve(false),
-    { name: 'Save Game' }
-  );
+  if (extraModTypesEnabled) {
+    context.registerModType(
+      GYK_SAVE_MODTYPE,
+      28,
+      (gameId) => gameId === GAME_ID,
+      () => saveGamePath(),
+      () => Promise.resolve(false),
+      { name: 'Save Game' }
+    );
 
-  context.registerModType(
-    GYK_RESOURCES_MODTYPE,
-    29,
-    (gameId) => gameId === GAME_ID,
-    () => resourcesPathFor(context.api),
-    () => Promise.resolve(false),
-    { name: 'Resource Replacement' }
-  );
+    context.registerModType(
+      GYK_RESOURCES_MODTYPE,
+      29,
+      (gameId) => gameId === GAME_ID,
+      () => resourcesPathFor(context.api),
+      () => Promise.resolve(false),
+      { name: 'Resource Replacement' }
+    );
+  }
 
   context.registerInstaller('bepinex-pack-gyk-installer', 25, testBepInExPack, installBepInExPack);
   context.registerInstaller('bepinex-patcher-gyk-installer', 27, testBepInExPatcher, installBepInExPatcher);
-  context.registerInstaller('gyk-save-installer', 28, testSaveGame, installSaveGame);
-  context.registerInstaller('gyk-resources-installer', 29, testResources, installResources);
+  if (extraModTypesEnabled) {
+    context.registerInstaller('gyk-save-installer', 28, testSaveGame, installSaveGame);
+    context.registerInstaller('gyk-resources-installer', 29, testResources, installResources);
+  }
   context.registerInstaller('bepinex-plugin-gyk-installer', 30, testBepInExPlugin, installBepInExPlugin);
 
-  context.registerAction('mod-icons', 300, 'download', {}, 'Install BepInEx', () => {
-    installBepInEx(context.api).catch(err => {
-      log('error', `Unhandled error installing BepInEx: ${err.message}`);
+  context.registerAction('mod-icons', 300, 'download', {}, 'Install BepInEx 64-bit', () => {
+    installBepInEx(context.api, 64).catch(err => {
+      log('error', `Unhandled error installing BepInEx (64-bit): ${err.message}`);
     });
   }, () => {
-    const state = context.api.getState();
-    return selectors.activeGameId(state) === GAME_ID;
+    try {
+      const state = context.api.getState();
+      if (selectors.activeGameId(state) !== GAME_ID) {
+        return false;
+      }
+      return discoveredStoreFor(context.api) === 'steam';
+    } catch (err) {
+      return false;
+    }
+  });
+
+  context.registerAction('mod-icons', 301, 'download', {}, 'Install BepInEx 32-bit', () => {
+    installBepInEx(context.api, 32).catch(err => {
+      log('error', `Unhandled error installing BepInEx (32-bit): ${err.message}`);
+    });
+  }, () => {
+    try {
+      const state = context.api.getState();
+      if (selectors.activeGameId(state) !== GAME_ID) {
+        return false;
+      }
+      return discoveredStoreFor(context.api) === 'gog';
+    } catch (err) {
+      return false;
+    }
   });
 
   context.registerAction('mod-icons', 305, 'open-ext', {}, 'Open Save Games Folder', () => {
@@ -441,10 +617,69 @@ function main(context) {
     return selectors.activeGameId(state) === GAME_ID;
   });
 
+  context.registerAction('mod-icons', 310, 'settings', {}, 'Enable Save & Resources Mod Types', () => {
+    try {
+      writeExtensionSettings({ extraModTypesEnabled: true });
+      userIntentExtraEnabled = true;
+      postRestartNotification(context.api,
+        'Save & Resources mod types will be active after restarting Vortex.\n\n'
+        + 'Important: this typically forces Vortex to use symlink deployment. '
+        + 'Save game files live under %APPDATA%\\LocalLow\\Lazy Bear Games\\Graveyard Keeper, '
+        + 'so if your game is not on the same drive as your home/AppData folder, hardlink deployment '
+        + 'will be unavailable while these mod types are enabled. Disable them again from the Mods tab '
+        + 'toolbar if you need to switch back.',
+        'warning');
+    } catch (err) {
+      context.api.showErrorNotification('Failed to update extension settings', err, { allowReport: false });
+    }
+  }, () => {
+    const state = context.api.getState();
+    return selectors.activeGameId(state) === GAME_ID && !userIntentExtraEnabled;
+  });
+
+  context.registerAction('mod-icons', 311, 'settings', {}, 'Disable Save & Resources Mod Types', () => {
+    try {
+      writeExtensionSettings({ extraModTypesEnabled: false });
+      userIntentExtraEnabled = false;
+      postRestartNotification(context.api,
+        'Save & Resources mod types will be removed after restarting Vortex. Any save or resource mods currently managed through Vortex will become unmanageable until you re-enable them.');
+    } catch (err) {
+      context.api.showErrorNotification('Failed to update extension settings', err, { allowReport: false });
+    }
+  }, () => {
+    const state = context.api.getState();
+    return selectors.activeGameId(state) === GAME_ID && userIntentExtraEnabled;
+  });
+
   context.once(() => {
     context.api.events.on('gamemode-activated', (gameId) => {
       if (gameId === GAME_ID) {
         promptInstallBepInEx(context.api);
+      }
+    });
+
+    const clearStorePersistence = () => {
+      if (getSelectedStore() !== undefined) {
+        log('info', 'Clearing persisted GK store choice; next discovery will prompt the user again.');
+        setSelectedStore(undefined);
+      }
+    };
+
+    context.api.onStateChange(['settings', 'gameMode', 'discovered', GAME_ID], (prev, current) => {
+      const hadPath = !!(prev && prev.path);
+      const hasPath = !!(current && current.path);
+      if (hadPath && !hasPath) {
+        clearStorePersistence();
+      }
+    });
+
+    context.api.onStateChange(['persistent', 'profiles'], (prev, current) => {
+      const hadGykProfile = Object.values(prev || {}).some(p => p && p.gameId === GAME_ID);
+      const hasGykProfile = Object.values(current || {}).some(p => p && p.gameId === GAME_ID);
+      if (hadGykProfile && !hasGykProfile) {
+        log('info', 'Last GK profile removed (Unmanage); clearing persistence and discovery so re-Manage prompts the dialog.');
+        clearStorePersistence();
+        context.api.store.dispatch(actions.clearDiscoveredGame(GAME_ID));
       }
     });
   });

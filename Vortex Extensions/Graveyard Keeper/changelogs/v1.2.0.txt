@@ -1,0 +1,6 @@
+- Separate install buttons for Steam (64-bit) and GOG (32-bit) — GOG ships an older Unity build that still needs the 32-bit pack. The previous single button always installed the 64-bit pack, which silently broke for GOG users.
+- With both Steam and GOG installed, you'll be asked which one to manage on first Manage. The choice sticks across sessions; Unmanage to pick again.
+- Vortex now launches the Steam version through Steam, so overlays and friends-list status work as expected.
+- Cleaner mod-list entry: the installed BepInEx pack shows as BepInEx Pack (64-bit) / (32-bit) instead of the long auto-generated filename.
+- Save game and resources.assets mods are now opt-in. Most users don't need these; if you do, enable them from the Enable Save & Resources Mod Types action on the Mods toolbar and restart Vortex.
+- Upgrading from 1.1.2: if you're on GOG, uninstall your existing BepInEx pack from the Mods tab and click Install BepInEx 32-bit — the 1.1.2 button installed the 64-bit pack which doesn't work on GOG's 32-bit build.

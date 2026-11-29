@@ -1,0 +1,3 @@
+- Switched from QMod to BepInEx as the supported mod loader.
+- Steam and GOG installs are now auto-detected.
+- The BepInEx pack is downloaded automatically when you first manage Graveyard Keeper, so you can start installing mods straight away.
