@@ -12,13 +12,13 @@ const BEPINEX_PAGE_URL = `https://www.nexusmods.com/${GAME_ID}/mods/${BEPINEX_MO
 
 const BEPINEX_VARIANTS = {
   64: {
-    fileId: '867',
-    archive: 'BepInEx_win_x64_5.4.23.5_GraveyardKeeper.zip',
+    fileId: '1393',
+    archive: 'BepInEx_win_x64_5.4.23.6_GraveyardKeeper.zip',
     label: '64-bit',
   },
   32: {
-    fileId: '1051',
-    archive: 'BepInEx_win_x86_5.4.23.5_GraveyardKeeper.zip',
+    fileId: '1392',
+    archive: 'BepInEx_win_x86_5.4.23.6_GraveyardKeeper.zip',
     label: '32-bit',
   },
 };
@@ -336,7 +336,7 @@ function promptInstallBepInEx(api) {
     id: `${GAME_ID}-install-prompt`,
     type: 'info',
     title: 'BepInEx required',
-    message: 'Graveyard Keeper uses the BepInEx modding framework. Click Install BepInEx (Steam → 64-bit, GOG → 32-bit) on the Mods tab toolbar to set it up.',
+    message: 'Graveyard Keeper uses the BepInEx modding framework. Click Install BepInEx 32-bit on the Mods tab toolbar to set it up. Steam and GOG both run the 32-bit game.',
     noDismiss: false,
     actions: [
       {

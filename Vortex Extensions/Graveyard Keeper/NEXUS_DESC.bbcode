@@ -6,7 +6,7 @@
 
 [size=3][list]
 [*][b]Automatic game detection.[/b] Finds your Steam or GOG install without any configuration.
-[*][b]One-click BepInEx install.[/b] Two dedicated buttons sit on the Mods tab toolbar — [i]Install BepInEx 64-bit[/i] for Steam users and [i]Install BepInEx 32-bit[/i] for GOG users (GOG currently ships GK 1.405 as a 32-bit executable; Steam is on 1.407, 64-bit). Click the one that matches your store; the curated BepInEx pack is downloaded straight from NexusMods and set up for you. If you forget, Vortex will gently remind you the next time you open the Graveyard Keeper page.
+[*][b]One-click BepInEx install.[/b] Click [i]Install BepInEx 32-bit[/i] on the Mods tab toolbar. Steam and GOG both ship Graveyard Keeper as a 32-bit game, so that is the one you want; [i]Install BepInEx 64-bit[/i] is only for an older 64-bit copy of the game. The curated BepInEx pack is downloaded straight from NexusMods and set up for you. If you forget, Vortex will gently remind you the next time you open the Graveyard Keeper page.
 [*][b]Smart folder organisation.[/b] Every mod you install goes into its own clearly-named subfolder instead of being dumped together. No more guessing which DLL belongs to which mod.
 [*][b]Automatic mod type detection.[/b] The extension recognises the different kinds of Graveyard Keeper content and puts each one where it belongs:
 [list]
@@ -24,7 +24,7 @@
 [*]Install this extension in Vortex (Extensions tab, drag-and-drop the archive, or use Nexus).
 [*]Restart Vortex when prompted.
 [*]Add Graveyard Keeper as a managed game.
-[*]Click [i]Install BepInEx 64-bit[/i] (Steam) or [i]Install BepInEx 32-bit[/i] (GOG) on the Mods tab toolbar.
+[*]Click [i]Install BepInEx 32-bit[/i] on the Mods tab toolbar.
 [*]Wait for the download and install to finish, then install your mods and deploy as usual.
 [/list][/size]
 
@@ -36,12 +36,19 @@
 [*]In Vortex, go to the Mods tab and uninstall any old BepInEx pack entry (usually called something like [i]BepInEx - GYK - Windows-Wine-Proton[/i]).
 [*]Purge all mods (Mods tab, three-dot menu, Purge Mods).
 [*]Delete the old BepInEx wrapper folder inside your Graveyard Keeper game directory if you see one (it will have a name starting with a number followed by [i]BepInEx[/i], for example [i]01. BepInEx - Windows-Wine-Proton-...[/i]). The real [i]BepInEx[/i] folder next to [i]Graveyard Keeper.exe[/i] is correct and should stay.
-[*]Click [i]Install BepInEx 64-bit[/i] (Steam) or [i]Install BepInEx 32-bit[/i] (GOG) on the Mods tab toolbar. The extension will download and install the curated pack cleanly.
+[*]Click [i]Install BepInEx 32-bit[/i] on the Mods tab toolbar. The extension will download and install the curated pack cleanly.
 [*]Reinstall your plugin mods so they get sorted into proper subfolders. (Old installs stay where they were put previously until you reinstall them.)
 [*]Deploy.
 [/list][/size]
 
 [size=3]If the [i]BepInEx required[/i] prompt keeps appearing even though BepInEx is installed, it means Vortex is still tracking the old pack. Uninstalling the old pack entry (step 1) fixes it.[/size]
+
+[size=4][b]What's new in 1.2.1[/b][/size]
+[size=3][list]
+[*]Steam is back on a 32-bit build, so Steam users now need [i]Install BepInEx 32-bit[/i], same as GOG.
+[*]Install buttons now download the BepInEx 5.4.23.6 pack.
+[*]Upgrading on Steam: if you installed the 64-bit pack, uninstall it from the Mods tab and click [i]Install BepInEx 32-bit[/i].
+[/list][/size]
 
 [size=4][b]What's new in 1.2.0[/b][/size]
 [size=3][list]
