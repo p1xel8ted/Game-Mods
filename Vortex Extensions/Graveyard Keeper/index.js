@@ -593,11 +593,7 @@ function main(context) {
     });
   }, () => {
     try {
-      const state = context.api.getState();
-      if (selectors.activeGameId(state) !== GAME_ID) {
-        return false;
-      }
-      return discoveredStoreFor(context.api) === 'gog';
+      return selectors.activeGameId(context.api.getState()) === GAME_ID;
     } catch (err) {
       return false;
     }

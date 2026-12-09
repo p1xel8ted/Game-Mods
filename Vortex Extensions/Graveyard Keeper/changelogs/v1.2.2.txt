@@ -1,0 +1,1 @@
+- Steam users now get the Install BepInEx 32-bit button. In 1.2.1 it only showed for GOG, so Steam users only had the 64-bit button.
