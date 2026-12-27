@@ -9,6 +9,7 @@ global using BepInEx.Configuration;
 global using BepInEx.Logging;
 global using HarmonyLib;
 global using Shared;
+global using SodaDen.Pacha;
 global using SodaDen.Pacha.UI;
 global using UnityEngine;
 global using UnityEngine.UI;

@@ -59,10 +59,6 @@
     <!-- Common Packages -->
     <ItemGroup>
         <PackageReference Include="BepInEx.Core" Version="5.4.21" />
-        <PackageReference Include="Resource.Embedder" Version="2.3.1" />
-        <PackageReference Include="BepInEx.AssemblyPublicizer.MSBuild" Version="0.4.1" PrivateAssets="all">
-            <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
-        </PackageReference>
     </ItemGroup>
 
     <!-- .NET Framework Reference Assemblies (conditional) -->
@@ -77,7 +73,7 @@
 
     <!-- Game/Unity Assemblies (wildcard from stripped libs) -->
     <ItemGroup>
-        <Reference Include="$(StrippedLibs)\*.dll" Publicize="true">
+        <Reference Include="$(StrippedLibs)\*.dll">
             <HintPath>$(StrippedLibs)\%(Filename)%(Extension)</HintPath>
         </Reference>
     </ItemGroup>

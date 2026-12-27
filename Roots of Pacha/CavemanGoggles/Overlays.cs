@@ -1,76 +1,88 @@
+using JetBrains.Annotations;
+
 namespace CavemanGoggles;
 
-[HarmonyPatch]
-public partial class Plugin
+[Harmony]
+public static class Overlays
 {
+    private const string AdvancedScalesHeader = "02. Advanced Scales";
     private static readonly Dictionary<Type, MonoBehaviour> UiComponentCache = new();
-    private static ConfigFile ConfigFile { get; set; }
+    private static readonly Dictionary<Type, ConfigEntry<float>> Scales = new();
     private static int Count { get; set; }
 
-    [HarmonyPatch]
-    public static class HarmonyTargetMethods
+    [HarmonyTargetMethods]
+    [UsedImplicitly]
+    public static IEnumerable<MethodBase> TargetMethods()
     {
-        [HarmonyPatch]
-        [HarmonyLib.HarmonyTargetMethods]
-        public static IEnumerable<MethodBase> TargetMethods()
+        var uiTypes = AppDomain.CurrentDomain.GetAssemblies()
+            .SelectMany(assembly => assembly.GetTypes())
+            .Where(type => type.Namespace == "SodaDen.Pacha.UI"
+                           && !type.IsAbstract
+                           && !type.IsGenericTypeDefinition
+                           && (type.Name.EndsWith("Overlay", StringComparison.InvariantCultureIgnoreCase)
+                               || type.Name.EndsWith("Container", StringComparison.InvariantCultureIgnoreCase)))
+            .ToList();
+
+        if (uiTypes.Count <= 0)
         {
-            var uiTypes = AppDomain.CurrentDomain.GetAssemblies()
-                .SelectMany(assembly => assembly.GetTypes())
-                .Where(type => type.Namespace == "SodaDen.Pacha.UI" && (type.Name.EndsWith("Overlay", StringComparison.InvariantCultureIgnoreCase) || type.Name.EndsWith("Container", StringComparison.InvariantCultureIgnoreCase)))
-                .ToList();
-
-            if (uiTypes.Count <= 0)
-            {
-                Log.LogWarning("No UI Types Found!");
-                yield break;
-            }
-
-            foreach (var type in uiTypes)
-            {
-                ConfigEntry<float> thisUiType;
-                if (Count == 0)
-                {
-                    thisUiType = ConfigFile.Bind<float>("Advanced Scales", type.Name, 1,
-                        new ConfigDescription(
-                            "Automatically generated from assemblies UI namespace. Will conflict with some of the main ones. If the setting keeps reverting to 0, the mod can't find the associated object in game.",
-                            new AcceptableValueRange<float>(0.0f, 10f),
-                            new ConfigurationManagerAttributes {IsAdvanced = true}));
-                }
-                else
-                {
-                    thisUiType = ConfigFile.Bind<float>("Advanced Scales", type.Name, 1,
-                        new ConfigDescription(
-                            string.Empty,
-                            new AcceptableValueRange<float>(0.0f, 10f),
-                            new ConfigurationManagerAttributes {IsAdvanced = true}));
-                }
-                Count++;
-                thisUiType.SettingChanged += (_, _) => UpdateScaleForUIType(type, ref thisUiType);
-            }
+            Plugin.Log.LogWarning("No UI Types Found!");
+            yield break;
         }
 
-
-        private static void UpdateScaleForUIType(Type type, ref ConfigEntry<float> thisUiType)
+        foreach (var type in uiTypes)
         {
-            if (!UiComponentCache.TryGetValue(type, out var uiComponent))
+            ConfigEntry<float> thisUiType;
+            if (Count == 0)
             {
-                uiComponent = FindObjectOfType(type) as MonoBehaviour;
-                if (uiComponent == null)
-                {
-                    thisUiType.Value = -1;
-                    return;
-                }
-                UiComponentCache[type] = uiComponent;
+                thisUiType = Plugin.ConfigFileRef.Bind<float>(AdvancedScalesHeader, type.Name, 1,
+                    new ConfigDescription(
+                        "Automatically generated from assemblies UI namespace. Will conflict with some of the main ones. If the setting keeps reverting to 0, the mod can't find the associated object in game.",
+                        new AcceptableValueRange<float>(0.0f, 10f),
+                        new ConfigurationManagerAttributes { IsAdvanced = true }));
+            }
+            else
+            {
+                thisUiType = Plugin.ConfigFileRef.Bind<float>(AdvancedScalesHeader, type.Name, 1,
+                    new ConfigDescription(
+                        string.Empty,
+                        new AcceptableValueRange<float>(0.0f, 10f),
+                        new ConfigurationManagerAttributes { IsAdvanced = true }));
             }
 
-            var greyOverlay = uiComponent.GetComponentInChildren<Image>(true);
-            if (greyOverlay != null && greyOverlay.gameObject.activeSelf)
+            Count++;
+            Scales[type] = thisUiType;
+            thisUiType.SettingChanged += (_, _) => UpdateScaleForUIType(type, ref thisUiType);
+        }
+    }
+
+    internal static void ApplySavedScales(GameObject canvas)
+    {
+        // 0 means the element was never found, 1 is the game's own size
+        foreach (var scale in Scales.Where(a => a.Value.Value > 0f && !Mathf.Approximately(a.Value.Value, 1f)))
+        {
+            if (!typeof(Component).IsAssignableFrom(scale.Key)) continue;
+            var uiComponent = canvas.GetComponentInChildren(scale.Key, true);
+            if (uiComponent != null)
             {
-                greyOverlay.gameObject.SetActive(false);
+                Patches.UpdateScale(uiComponent.transform, scale.Value.Value);
+            }
+        }
+    }
+
+    private static void UpdateScaleForUIType(Type type, ref ConfigEntry<float> thisUiType)
+    {
+        if (!UiComponentCache.TryGetValue(type, out var uiComponent) || uiComponent == null)
+        {
+            uiComponent = UnityEngine.Object.FindObjectOfType(type) as MonoBehaviour;
+            if (uiComponent == null)
+            {
+                thisUiType.Value = -1;
+                return;
             }
 
-            uiComponent.transform.localScale = new Vector3(thisUiType.Value, thisUiType.Value, 1);
+            UiComponentCache[type] = uiComponent;
         }
 
+        uiComponent.transform.localScale = new Vector3(thisUiType.Value, thisUiType.Value, 1);
     }
 }

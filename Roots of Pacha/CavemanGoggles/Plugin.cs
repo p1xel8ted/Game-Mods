@@ -1,53 +1,53 @@
 namespace CavemanGoggles;
 
 [BepInPlugin(PluginGuid, PluginName, PluginVersion)]
-public partial class Plugin : BaseUnityPlugin
+public class Plugin : BaseUnityPlugin
 {
     private const string PluginGuid = "p1xel8ted.rootsofpacha.cavemangoggles";
     private const string PluginName = "CavemanGoggles";
     private const string PluginVersion = "0.0.1";
 
-    private static ConfigEntry<float> QuickslotsContainerScale { get; set; }
-    private static ConfigEntry<float> ActionHintsContainerScale { get; set; }
-    private static ConfigEntry<float> ClockContainerScale { get; set; }
-    private static ConfigEntry<float> MasterCanvasScale { get; set; }
-    private static QuickslotsContainer QuickslotsContainer { get; set; }
-    private static ActionHintsContainer ActionHintsContainer { get; set; }
-    private static ClockContainer ClockContainer { get; set; }
-    private static Canvas MasterCanvas { get; set; }
-    private static ManualLogSource Log { get; set; }
+    internal static ConfigEntry<float> QuickslotsContainerScale { get; private set; }
+    internal static ConfigEntry<float> ActionHintsContainerScale { get; private set; }
+    internal static ConfigEntry<float> ClockContainerScale { get; private set; }
+    internal static ConfigEntry<float> MasterCanvasScale { get; private set; }
+    internal static QuickslotsContainer QuickslotsContainerInstance { get; set; }
+    internal static ActionHintsContainer ActionHintsContainerInstance { get; set; }
+    internal static ClockContainer ClockContainerInstance { get; set; }
+    internal static PixelCanvasScaler CanvasScalerInstance { get; set; }
+    internal static ManualLogSource Log { get; private set; }
+    internal static ConfigFile ConfigFileRef { get; private set; }
 
     private const string MainScale = "Main Scale";
 
     private void Awake()
     {
         Log = Logger;
-        ConfigFile = Config;
+        ConfigFileRef = Config;
 
-        MasterCanvasScale = Config.Bind<float>(MainScale, nameof(MasterCanvasScale), 4,
+        MasterCanvasScale = Config.Bind(MainScale, nameof(MasterCanvasScale), 1f,
             new ConfigDescription(
-                "This is the overall scale of most, if not the entire UI. Change this first, then set individually below.",
-                new AcceptableValueRange<float>(0, 10f), new ConfigurationManagerAttributes {Order = 4}));
+                "Overall UI zoom level. The game normally calculates this from your screen resolution. 1.0 = default.",
+                new AcceptableValueRange<float>(0.5f, 4f), new ConfigurationManagerAttributes {Order = 4}));
         MasterCanvasScale.SettingChanged += OnScaleChanged;
 
-        QuickslotsContainerScale = Config.Bind<float>(MainScale, nameof(QuickslotsContainerScale), 1,
+        QuickslotsContainerScale = Config.Bind(MainScale, nameof(QuickslotsContainerScale), 1f,
             new ConfigDescription(
                 "The scale of the actionbar/quickslots at the bottom left of the screen.",
-                new AcceptableValueRange<float>(0, 10f), new ConfigurationManagerAttributes {Order = 3}));
+                new AcceptableValueRange<float>(0.1f, 10f), new ConfigurationManagerAttributes {Order = 3}));
         QuickslotsContainerScale.SettingChanged += OnScaleChanged;
 
-        ActionHintsContainerScale = Config.Bind<float>(MainScale, nameof(ActionHintsContainerScale), 1,
+        ActionHintsContainerScale = Config.Bind(MainScale, nameof(ActionHintsContainerScale), 1f,
             new ConfigDescription(
                 "The scale of the little menu at the bottom right of the screen.",
-                new AcceptableValueRange<float>(0, 10f), new ConfigurationManagerAttributes {Order = 2}));
+                new AcceptableValueRange<float>(0.1f, 10f), new ConfigurationManagerAttributes {Order = 2}));
         ActionHintsContainerScale.SettingChanged += OnScaleChanged;
 
-        ClockContainerScale = Config.Bind<float>(MainScale, nameof(ClockContainerScale), 1,
+        ClockContainerScale = Config.Bind(MainScale, nameof(ClockContainerScale), 1f,
             new ConfigDescription(
                 "The scale of clock section at the top right of the screen.",
-                new AcceptableValueRange<float>(0, 10f), new ConfigurationManagerAttributes {Order = 1}));
+                new AcceptableValueRange<float>(0.1f, 10f), new ConfigurationManagerAttributes {Order = 1}));
         ClockContainerScale.SettingChanged += OnScaleChanged;
-
 
         Config.Bind(MainScale, "Reset to Recommended", true,
             new ConfigDescription("Set scales to default.", null,
@@ -98,47 +98,36 @@ public partial class Plugin : BaseUnityPlugin
 
     private static void ResetScalesAction()
     {
-        MasterCanvasScale.Value = 4;
-        QuickslotsContainerScale.Value = 1;
-        ActionHintsContainerScale.Value = 1;
-        ClockContainerScale.Value = 1;
+        MasterCanvasScale.Value = 1f;
+        QuickslotsContainerScale.Value = 1f;
+        ActionHintsContainerScale.Value = 1f;
+        ClockContainerScale.Value = 1f;
 
-        foreach (var setting in ConfigFile.Select(kv => kv.Value))
+        foreach (var setting in ConfigFileRef.Select(kv => kv.Value))
         {
             setting.BoxedValue = setting.DefaultValue;
         }
 
-        ConfigFile.Save();
+        ConfigFileRef.Save();
     }
 
     private static void OnScaleChanged(object sender, EventArgs e)
     {
-        void OnScaleChangedUpdateScale(Transform transform, float scaleValue)
+        Patches.UpdateMasterCanvasScale();
+
+        if (QuickslotsContainerInstance != null)
         {
-            if (scaleValue > 0)
-            {
-                transform.localScale = new Vector3(scaleValue, scaleValue, 1);
-            }
+            Patches.UpdateScale(QuickslotsContainerInstance.transform, QuickslotsContainerScale.Value);
         }
 
-        if (MasterCanvas != null && MasterCanvasScale.Value > 0)
+        if (ActionHintsContainerInstance != null)
         {
-            MasterCanvas.scaleFactor = MasterCanvasScale.Value;
+            Patches.UpdateScale(ActionHintsContainerInstance.transform, ActionHintsContainerScale.Value);
         }
 
-        if (QuickslotsContainer != null)
+        if (ClockContainerInstance != null)
         {
-            OnScaleChangedUpdateScale(QuickslotsContainer.transform, QuickslotsContainerScale.Value);
-        }
-
-        if (ActionHintsContainer != null)
-        {
-            OnScaleChangedUpdateScale(ActionHintsContainer.transform, ActionHintsContainerScale.Value);
-        }
-
-        if (ClockContainer != null)
-        {
-            OnScaleChangedUpdateScale(ClockContainer.transform, ClockContainerScale.Value);
+            Patches.UpdateScale(ClockContainerInstance.transform, ClockContainerScale.Value);
         }
     }
 }
