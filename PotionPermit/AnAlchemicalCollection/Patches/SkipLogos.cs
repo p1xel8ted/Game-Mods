@@ -8,7 +8,8 @@ public static class SkipLogos
     [HarmonyPatch(typeof(MainMenu), nameof(MainMenu.PlayMasshiveLogo))]
     public static bool MainMenu_PlayMasshiveLogo(ref MainMenu __instance)
     {
-        if (!Plugin.SkipLogos.Value) return true;
+        //a save is already picked when auto load is running
+        if (!Plugin.SkipLogos.Value && __instance.selectedSaveObject == null) return true;
         __instance.PlayMainMenuAnim();
         return false;
     }

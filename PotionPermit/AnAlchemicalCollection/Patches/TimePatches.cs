@@ -16,7 +16,7 @@ public class TimePatches : MonoBehaviour
             Plugin.L("TimeManager.timeManagerSetting is null",true);
             return;
         }
-        TimeManager.timeManagerSetting.hourPerSec = DefaultHourPerSec;
+        SetHourLength(DefaultHourPerSec);
     }
 
     public void UpdateValues()
@@ -26,9 +26,17 @@ public class TimePatches : MonoBehaviour
             Plugin.L("TimeManager.timeManagerSetting is null",true);
             return;
         }
-        TimeManager.timeManagerSetting.hourPerSec = Mathf.RoundToInt(DefaultHourPerSec * Plugin.TimeMultiplier.Value);
+        // Sixteenths of a second keep whole hours exact, otherwise 6:00 can show as 5:50
+        SetHourLength(Mathf.Round(DefaultHourPerSec / Plugin.TimeMultiplier.Value * 16f) / 16f);
         Plugin.L($"TimeManager.hourPerSec set to {TimeManager.timeManagerSetting.hourPerSec}",true);
 
+    }
+
+    // The clock counts seconds since midnight, so scale those too or the time of day jumps
+    private static void SetHourLength(float hourPerSec)
+    {
+        TimeManager.DAY_ELAPSED *= hourPerSec / TimeManager.timeManagerSetting.hourPerSec;
+        TimeManager.timeManagerSetting.hourPerSec = hourPerSec;
     }
 
     private void SceneManager_sceneLoaded(Scene arg0, LoadSceneMode arg1)

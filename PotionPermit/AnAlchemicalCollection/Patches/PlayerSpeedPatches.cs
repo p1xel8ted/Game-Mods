@@ -69,4 +69,14 @@ public static class PlayerSpeedPatches
             __instance.speed = PlayerCharacter.Instance.MoveSpeed * 0.75f;
         }
     }
+
+    // Unlimited dodge - reset used energy after each roll
+    [HarmonyPostfix]
+    [HarmonyPatch(typeof(CharacterRolling), nameof(CharacterRolling.Rolling))]
+    public static void CharacterRolling_Rolling(ref CharacterRolling __instance)
+    {
+        if (!Plugin.FreeDodge.Value) return;
+        __instance.usedEnergy = 0;
+        __instance.isDepleted = false;
+    }
 }

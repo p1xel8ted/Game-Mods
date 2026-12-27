@@ -28,6 +28,9 @@ public class Plugin : BaseUnityPlugin
     public static ConfigEntry<bool> SpeedUpMenuIntro { get; private set; }
     public static ConfigEntry<bool> AutoChangeTool { get; private set; }
     public static ConfigEntry<bool> HalveToolStaminaUsage { get; private set; }
+    internal static ConfigEntry<bool> UnbreakableFishingLine { get; private set; }
+    internal static ConfigEntry<bool> RemoveToolLevelPenalty { get; private set; }
+    internal static ConfigEntry<bool> FreeDodge { get; private set; }
     public static ConfigEntry<bool> SkipLogos { get; private set; }
     private static ConfigEntry<bool> SaveOnExitWithF11 { get; set; }
 
@@ -47,9 +50,6 @@ public class Plugin : BaseUnityPlugin
     private static ConfigEntry<bool> TimeManipulation { get; set; }
     internal static ConfigEntry<float> TimeMultiplier { get; private set; }
     internal static ConfigEntry<bool> CharacterBob { get; private set; }
-    private static ConfigEntry<bool> IncreaseUpdateRate { get; set; }
-    private static ConfigEntry<int> IncreaseUpdateRateValue { get; set; }
-
     private static ConfigEntry<bool> ModifyHudScale { get; set; }
     private static ConfigEntry<float> ModifyHudScaleValue { get; set; }
 
@@ -58,6 +58,10 @@ public class Plugin : BaseUnityPlugin
     internal static ConfigEntry<bool> DialogueTypeWriterSound { get; private set; }
     internal static ConfigEntry<bool> DogBarkingSound { get; private set; }
     internal static ConfigEntry<bool> DockStompingSoundWhenFishing { get; private set; }
+    internal static ConfigEntry<bool> MultipleGiftsPerDay { get; private set; }
+    internal static ConfigEntry<int> FriendshipMultiplier { get; private set; }
+    internal static ConfigEntry<bool> DisableTrustLoss { get; private set; }
+    internal static ConfigEntry<bool> FastSleepTransition { get; private set; }
     private static ConfigEntry<bool> CleanUpMainMenuConfig { get; set; }
     internal static ConfigEntry<bool> AutoLoadSave { get; private set; }
     internal static ConfigEntry<int> AutoLoadSaveSlot { get; private set; }
@@ -103,6 +107,15 @@ public class Plugin : BaseUnityPlugin
         HalveToolStaminaUsage = Config.Bind("02. Tools Settings", "Halve Stamina Usage", true,
             new ConfigDescription("Enable the halving of stamina usage for tools.", null,
                 new ConfigurationManagerAttributes {Order = 89}));
+        UnbreakableFishingLine = Config.Bind("02. Tools Settings", "Unbreakable Fishing Line", false,
+            new ConfigDescription("Prevents the fishing line from breaking during the fishing minigame.", null,
+                new ConfigurationManagerAttributes {Order = 88}));
+        RemoveToolLevelPenalty = Config.Bind("02. Tools Settings", "Remove Tool Level Penalty", false,
+            new ConfigDescription("Removes the damage penalty when using tools on resources above your tool level.", null,
+                new ConfigurationManagerAttributes {Order = 87}));
+        FreeDodge = Config.Bind("02. Tools Settings", "Unlimited Dodge", false,
+            new ConfigDescription("Removes the dodge/roll charge limit so you can dodge without being depleted.", null,
+                new ConfigurationManagerAttributes {Order = 86}));
 
         // Game Intro Configuration
         SkipLogos = Config.Bind("03. Intro Settings", "Skip Intro Logos", true,
@@ -117,13 +130,13 @@ public class Plugin : BaseUnityPlugin
             new ConfigDescription("Enable saving the game on quick exit.", null,
                 new ConfigurationManagerAttributes {Order = 70}));
         AutoLoadSave = Config.Bind("04. Save Settings", "Auto Load Specified Save", false,
-            new ConfigDescription("Enable auto loading the most recent save.", null,
+            new ConfigDescription("Load the save slot chosen below when the game starts.", null,
                 new ConfigurationManagerAttributes {Order = 69}));
         AutoLoadSaveSlot = Config.Bind("04. Save Settings", "Auto Load Save Slot", 1,
-            new ConfigDescription("Set the save slot to auto load.", new AcceptableValueList<int>(1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11),
+            new ConfigDescription("Set the save slot to auto load.", new AcceptableValueList<int>(1, 2, 3, 4, 5, 6, 7, 8, 9, 10),
                 new ConfigurationManagerAttributes {Order = 68}));
         SkipAutoLoadMostRecentSaveShortcut = Config.Bind("04. Save Settings", "Skip Auto Load Most Recent Save Shortcut", new KeyboardShortcut(KeyCode.LeftShift),
-            new ConfigDescription("Set the key to skip the auto load most recent save. Hold down during start-up.", null,
+            new ConfigDescription("Set the key to skip auto load. Hold down during start-up.", null,
                 new ConfigurationManagerAttributes {Order = 67}));
 
         // Player Speed Configuration
@@ -193,14 +206,15 @@ public class Plugin : BaseUnityPlugin
         {
             TimeInstance.enabled = TimeManipulation.Value;
         };
-        TimeMultiplier = Config.Bind("09. Time Manipulation", "Time Multiplier", 1.0f,
-            new ConfigDescription("Set the time multiplier.", new AcceptableValueRange<float>(1, 10),
+        TimeMultiplier = Config.Bind("09. Time Manipulation", "Time Speed", 1.0f,
+            new ConfigDescription("How fast time passes. 1x is normal, 2x is twice as fast, 0.5x is half speed.", new AcceptableValueRange<float>(0.25f, 10f),
                 new ConfigurationManagerAttributes {ShowRangeAsPercent = false, Order = 41}));
         TimeMultiplier.SettingChanged += (_, _) =>
         {
             if (!TimeManipulation.Value) return;
             TimeInstance.UpdateValues();
         };
+        TimeInstance.enabled = TimeManipulation.Value;
 
 
         //Dialog
@@ -236,33 +250,29 @@ public class Plugin : BaseUnityPlugin
         {
             CleanUpMainMenu(!CleanUpMainMenuConfig.Value);
         };
-        // IncreaseUpdateRate = Config.Bind("12. Misc", "Enable Increase Update Rate", true,
-        //     new ConfigDescription("Enable the increase of the update rate.", null,
-        //         new ConfigurationManagerAttributes {Order = 40}));
-        // IncreaseUpdateRate.SettingChanged += (_, _) =>
-        // {
-        //     UpdateFixedDeltaTime();
-        // };
-        // IncreaseUpdateRateValue = Config.Bind("12. Misc", "Increase Update Rate",
-        //     Helper.CalculateLowestMultiplierAbove50(MaxRefreshRate),
-        //     new ConfigDescription(
-        //         "Sets the rate the camera and physics update. Can resolve camera judder, but setting too high can cause performance issues. Game default is 50fps. Ideally it should be a multiple of your refresh rate. You may/may not notice a difference.",
-        //         null,
-        //         new ConfigurationManagerAttributes {ShowRangeAsPercent = false, Order = 40}));
-        // IncreaseUpdateRateValue.SettingChanged += (_, _) =>
-        // {
-        //     IncreaseUpdateRateValue.Value = Mathf.RoundToInt(IncreaseUpdateRateValue.Value);
-        //     UpdateFixedDeltaTime();
-        // };
         CharacterBob = Config.Bind("12. Misc", "Character Bob", false,
             new ConfigDescription("Toggle the player and NPC models bobbing up and down when idle. The dog will immediately sit instead of standing and bobbing.", null,
                 new ConfigurationManagerAttributes {Order = 39}));
+        FastSleepTransition = Config.Bind("12. Misc", "Fast Sleep Transition", false,
+            new ConfigDescription("Speeds up the day transition animation when sleeping or passing out.", null,
+                new ConfigurationManagerAttributes {Order = 38}));
+
+        // NPC Settings
+        MultipleGiftsPerDay = Config.Bind("13. NPCs", "Multiple Gifts Per Day", false,
+            new ConfigDescription("Allows giving gifts to the same NPC multiple times per day.", null,
+                new ConfigurationManagerAttributes {Order = 36}));
+        FriendshipMultiplier = Config.Bind("13. NPCs", "Friendship Point Multiplier", 1,
+            new ConfigDescription("Multiplier for friendship points gained.", new AcceptableValueRange<int>(1, 10),
+                new ConfigurationManagerAttributes {ShowRangeAsPercent = false, Order = 35}));
+        DisableTrustLoss = Config.Bind("13. NPCs", "Disable Trust Loss", false,
+            new ConfigDescription("Stops the town losing trust in you when a sick villager isn't cured in time.", null,
+                new ConfigurationManagerAttributes {Order = 34}));
     }
 
 
     private void Update()
     {
-        if (Input.GetKey(SkipAutoLoadMostRecentSaveShortcut.Value.MainKey) && SceneManager.GetActiveScene().name.Equals(Preload) || SceneManager.GetActiveScene().name.Equals(MainMenu))
+        if (Input.GetKey(SkipAutoLoadMostRecentSaveShortcut.Value.MainKey) && (SceneManager.GetActiveScene().name.Equals(Preload) || SceneManager.GetActiveScene().name.Equals(MainMenu)))
         {
             SavePatches.SkipAutoLoad = true;
         }
@@ -288,12 +298,6 @@ public class Plugin : BaseUnityPlugin
         Harmony.UnpatchSelf();
         L($"Plugin {PluginName} is unloaded!");
     }
-
-    // private static void UpdateFixedDeltaTime()
-    // {
-    //     if (!IncreaseUpdateRate.Value) return;
-    //     Time.fixedDeltaTime = 1f / IncreaseUpdateRateValue.Value;
-    // }
 
     private static void CleanUpMainMenu(bool restore = false)
     {
@@ -357,7 +361,6 @@ public class Plugin : BaseUnityPlugin
         RefreshVirtualCameras();
         SetTargetFrameRate();
         SetScreenResolution();
-        //UpdateFixedDeltaTime();
         ModifyHud();
         UpdateCameraZoom();
         CleanUpMainMenu();
@@ -453,6 +456,7 @@ public class Plugin : BaseUnityPlugin
         Helper.ShowNotification("Going home...", "Home!");
         yield return new WaitForSeconds(3f);
         Helper.Teleport(FastTravelID.MC_HOUSE, MapRegion.CITY);
+        FastTravelPatches.DoFastTravel = false;
     }
 
     private static IEnumerator SaveAndExitIE()

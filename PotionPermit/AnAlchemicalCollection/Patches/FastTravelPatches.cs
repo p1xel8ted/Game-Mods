@@ -4,7 +4,7 @@
 [SuppressMessage("ReSharper", "InconsistentNaming")]
 public static class FastTravelPatches
 {
-    private const string McHome = "MC_HOME";
+    private const string McHouse = "MC_HOUSE";
     public static bool DoFastTravel { get; set; }
 
     [HarmonyPatch(typeof(WorldMapUI), nameof(WorldMapUI.GoToDestination))]
@@ -12,10 +12,13 @@ public static class FastTravelPatches
     public static void WorldMapUI_GoToDestination(ref WorldMapUI __instance)
     {
         if (!DoFastTravel) return;
-        
-        var marker = __instance.fastTravelPinList.Find(a => a.GetMarkerID == McHome);
-        __instance.currentSelectedPin.Add(marker);
-        __instance.currentSelectedPin[0] = marker;
+
         DoFastTravel = false;
+
+        var marker = __instance.fastTravelPinList.Find(a => a.GetMarkerID == McHouse);
+        if (marker == null) return;
+
+        __instance.currentSelectedPin.Clear();
+        __instance.currentSelectedPin.Add(marker);
     }
 }

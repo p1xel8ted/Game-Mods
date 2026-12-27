@@ -4,10 +4,6 @@
 [SuppressMessage("ReSharper", "InconsistentNaming")]
 public static class ToolPatches
 {
-    private const string Plant = "PLANT";
-    private const string Tree = "TREE";
-    private const string Stone = "STONE";
-    private const string Rock = "ROCK";
     private static List<ToolsData> ToolsDataList { get; set; }
     private static ToolsHUDUI ToolsHud { get; set; }
     private static int StaminaUsageCounter { get; set; }
@@ -41,19 +37,38 @@ public static class ToolPatches
         var resource = col.gameObject.GetComponent<ResourcesObject>();
         if (resource == null) return;
 
-        var resourceIdString = resource.RESOURCES_ID.ToString();
-        if (resourceIdString.Contains(Plant))
+        switch (resource.SelectedResourcesType)
         {
-            SetTool(WeaponTypeEnum.SICKLE);
+            case ResourcesType.PLANT:
+                SetTool(WeaponTypeEnum.SICKLE);
+                break;
+            case ResourcesType.TREE:
+                SetTool(WeaponTypeEnum.AXE);
+                break;
+            case ResourcesType.ROCK:
+                SetTool(WeaponTypeEnum.HAMMER);
+                break;
         }
-        else if (resourceIdString.Contains(Tree))
+    }
+
+    [HarmonyTranspiler]
+    [HarmonyPatch(typeof(ResourcesObject), nameof(ResourcesObject.HitAndApplyDamage))]
+    public static IEnumerable<CodeInstruction> ResourcesObject_HitAndApplyDamage(IEnumerable<CodeInstruction> instructions)
+    {
+        var level = AccessTools.Field(typeof(ResourcesData), nameof(ResourcesData.level));
+        foreach (var instruction in instructions)
         {
-            SetTool(WeaponTypeEnum.AXE);
+            yield return instruction;
+            if (instruction.LoadsField(level))
+            {
+                yield return new CodeInstruction(OpCodes.Call, AccessTools.Method(typeof(ToolPatches), nameof(GetResourceLevel)));
+            }
         }
-        else if (resourceIdString.Contains(Stone) || resourceIdString.Contains(Rock))
-        {
-            SetTool(WeaponTypeEnum.HAMMER);
-        }
+    }
+
+    private static int GetResourceLevel(int level)
+    {
+        return Plugin.RemoveToolLevelPenalty.Value ? 0 : level;
     }
 
 
@@ -87,15 +102,14 @@ public static class ToolPatches
         
         if (newStamina > __instance.GetBaseStatus.Stamina)
         {
-            var isStaminaLossNegative = staminaLoss < 0;
-            staminaLoss = newStamina - __instance.GetBaseStatus.Stamina;
-            staminaLoss = (isStaminaLossNegative ? (staminaLoss + staminaLoss) : (staminaLoss - staminaLoss));
+            var excess = newStamina - __instance.GetBaseStatus.Stamina;
+            staminaLoss = staminaLoss < 0 ? staminaLoss + excess : staminaLoss - excess;
             newStamina = __instance.GetBaseStatus.Stamina;
         }
         
         __instance.currentstatus.Stamina = newStamina;
         __instance.player.EnergySpeed = 100f;
-        if (__instance.GetStaminaPercent <= 30f)
+        if (__instance.GetStaminaPercent <= 20f)
         {
             UIManager.TUTORIAL_UI.Call(TutorialID.STAMINA_SYSTEM);
         }
