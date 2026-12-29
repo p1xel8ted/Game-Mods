@@ -4,8 +4,9 @@
         <ThunderstorePackageDir>$(MSBuildThisFileDirectory)Thunderstore\$(ThunderstoreDir)\</ThunderstorePackageDir>
         <!-- Use temp directory for staging to avoid OneDrive sync locks -->
         <ThunderstoreStagingDir>$(TEMP)\Thunderstore_staging\$(ThunderstoreDir)\</ThunderstoreStagingDir>
-        <ThunderstorePluginsDir Condition=" '$(ThunderstoreNestedPlugins)' != 'true' ">$(ThunderstorePackageDir)plugins\</ThunderstorePluginsDir>
-        <ThunderstorePluginsDir Condition=" '$(ThunderstoreNestedPlugins)' == 'true' ">$(ThunderstorePackageDir)plugins\$(MSBuildProjectName)\</ThunderstorePluginsDir>
+        <_PluginFolder>plugins\</_PluginFolder>
+        <_PluginFolder Condition=" '$(ThunderstoreNestedPlugins)' == 'true' ">plugins\$(MSBuildProjectName)\</_PluginFolder>
+        <ThunderstorePluginsDir>$(ThunderstorePackageDir)$(_PluginFolder)</ThunderstorePluginsDir>
         <ThunderstoreZipName>$(MSBuildProjectName)_$(Version).zip</ThunderstoreZipName>
     </PropertyGroup>
 
@@ -46,13 +47,8 @@
         <Copy SourceFiles="@(ThunderstorePluginFiles)"
               DestinationFolder="$(ThunderstoreStagingDir)plugins\%(RecursiveDir)" />
 
-        <!-- Remove old zip if exists -->
-        <Delete Files="$(ThunderstorePackageDir)$(ThunderstoreZipName)" Condition="Exists('$(ThunderstorePackageDir)$(ThunderstoreZipName)')" />
-
-        <!-- Create zip -->
-        <ZipDirectory SourceDirectory="$(ThunderstoreStagingDir)"
-                      DestinationFile="$(ThunderstorePackageDir)$(ThunderstoreZipName)"
-                      Overwrite="true" />
+        <!-- Validate the exact staged contents before replacing a previous package. -->
+        <Exec Command='powershell -NoProfile -ExecutionPolicy Bypass -File "$(MSBuildThisFileDirectory)ThunderstorePackage.ps1" -Stage "$(ThunderstoreStagingDir)." -Plugin "$(ThunderstoreStagingDir)$(_PluginFolder)$(MSBuildProjectName).dll" -Destination "$(ThunderstorePackageDir)$(ThunderstoreZipName)"' />
 
         <!-- Clean staging -->
         <RemoveDir Directories="$(ThunderstoreStagingDir)" />
